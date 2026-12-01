@@ -7,6 +7,7 @@
 ## OptionalDeps: AltGlance, AuctionMate, FlightDataRecorder, GamepadMacros, GatherLog, JunkMate, MacroKit, MouseTip, RangeShade, SessionRecap, SwiftQuest, ZoomPad
 ## IconTexture: Interface\Icons\Trade_Engineering
 ## AddonCompartmentFunc: BizzalsForeverToolkit_OnAddonCompartmentClick
+## X-Curse-Project-ID: 1843704
 
 ErrorLog.lua
 Core.lua
