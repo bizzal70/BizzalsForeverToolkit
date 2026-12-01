@@ -22,6 +22,7 @@ ns.ADDONS = {
     { name = "RangeShade", what = "Action buttons go red when your target is out of range." },
     { name = "SessionRecap", what = "A running tally of your session: time, gold, experience, quests, loot." },
     { name = "SwiftQuest", what = "Accepts and hands in quests, and points out which reward is an upgrade." },
+    { name = "TalentMate", what = "Picks a talent build for your class and tree, and says which talent to take with each new point, and why." },
     { name = "ZoomPad", what = "Big + and - buttons on screen to zoom the camera." },
 }
 

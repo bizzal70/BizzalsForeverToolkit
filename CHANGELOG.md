@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.1.5
+
+- **TalentMate joins the Toolkit:** it picks a talent build for your class and the tree you want, from Forever community guides, and says which talent to take with each new point, and why. Installing the Toolkit with the CurseForge app now installs all thirteen addons.
+
 ## 0.1.4
 
 - **Turn on / Turn off now sticks:** the change is saved to the game's addon settings straight away, as the game's own AddOns list does when you press Okay. Before, a reload threw it away (ZoomPad stayed off).

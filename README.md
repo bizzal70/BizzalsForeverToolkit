@@ -2,7 +2,7 @@
 
 All of Bizzal's World of Warcraft: Forever addons in one install.
 
-Install the Toolkit with the CurseForge app and it installs all twelve addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
+Install the Toolkit with the CurseForge app and it installs all thirteen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
 
 ## The window (/bft)
 
@@ -43,6 +43,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range |
 | [SessionRecap](https://www.curseforge.com/wow/addons/sessionrecap) | A running tally of your session |
 | [SwiftQuest](https://www.curseforge.com/wow/addons/swiftquest) | Accepts and hands in quests, and points out upgrades |
+| [TalentMate](https://www.curseforge.com/wow/addons/talentmate) | Picks a talent build for your tree, and says which talent to take next, and why |
 | [ZoomPad](https://www.curseforge.com/wow/addons/zoompad) | On-screen camera zoom buttons |
 
 ## Licence

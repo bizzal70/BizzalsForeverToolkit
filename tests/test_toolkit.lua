@@ -8,7 +8,7 @@ INSTALLED = {
     GatherLog = { "0.27.1", true, true }, JunkMate = { "0.46.0", true, true },
     MacroKit = { "0.17.0", true, true }, MouseTip = { "0.4.1", true, true },
     RangeShade = { "0.5.2", true, true }, SessionRecap = { "0.7.1", true, true },
-    SwiftQuest = { "0.8.0", true, true }, ZoomPad = { "0.5.1", true, true },
+    SwiftQuest = { "0.8.0", true, true }, TalentMate = { "0.2.4", true, true }, ZoomPad = { "0.5.1", true, true },
     BizzalsForeverToolkit = { "0.1.0", true, true },
 }
 C_AddOns = {
@@ -54,12 +54,12 @@ local function Said(from) return table.concat(PRINTED, " | ", from + 1) end
 check(ns.Older("0.7.5", "0.8.0") and not ns.Older("0.8.0", "0.8.0") and not ns.Older("0.10.0", "0.9.9")
     and ns.Older(nil, "0.1.0") and not ns.Older("1.0", nil), "versions compare part by part (0.10.0 is newer than 0.9.9)")
 
--- All twelve there: a welcome once, nothing to update.
+-- All thirteen there: a welcome once, nothing to update.
 local before = #PRINTED
 for _, fn in ipairs(AFTERS) do fn() end
 AFTERS = {}
 local said = Said(before)
-check(said:find("12 of 12 addons on", 1, true) and said:find("/bft", 1, true), "on first login it says how many are on and how to see them: " .. said)
+check(said:find("13 of 13 addons on", 1, true) and said:find("/bft", 1, true), "on first login it says how many are on and how to see them: " .. said)
 check(not said:find("needs", 1, true), "and nothing needs updating")
 Fire("PLAYER_LOGIN")
 before = #PRINTED
@@ -73,7 +73,7 @@ INSTALLED.ZoomPad = nil
 check(ns.State("ZoomPad") == "missing", "one that isn't installed is missing")
 INSTALLED.MouseTip[2], INSTALLED.MouseTip[3] = false, false
 check(ns.State("MouseTip") == "off", "one installed but switched off is off")
-check(ns.StatusText() == "10 of 12 addons on, 1 off, 1 not installed", "the summary counts them: " .. ns.StatusText())
+check(ns.StatusText() == "11 of 13 addons on, 1 off, 1 not installed", "the summary counts them: " .. ns.StatusText())
 
 -- Links between addons.
 local function Link(from, to)
@@ -118,7 +118,7 @@ check(not ns.Open("MouseTip"), "an addon that's off can't be opened")
 -- The window.
 ns.ToggleWindow()
 local window, blocks, footer = ns.Window()
-check(window:IsShown() and #blocks == 12, "the window shows all twelve addons")
+check(window:IsShown() and #blocks == 13, "the window shows all thirteen addons")
 local junk
 for _, block in ipairs(blocks) do if block.name == "JunkMate" then junk = block end end
 check(junk.state:GetText() == "On" and junk.open:IsShown() and junk.toggle.label:GetText() == "Turn off",
