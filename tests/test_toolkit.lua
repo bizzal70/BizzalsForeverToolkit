@@ -33,6 +33,7 @@ C_AddOns = {
     EnableAddOn = function(name, character)
         if character then PER_CHARACTER[name .. "|" .. character] = true else INSTALLED[name][3] = true end
     end,
+    SaveAddOns = function() SAVED_ADDONS = (SAVED_ADDONS or 0) + 1 end,
     DisableAddOn = function(name, character)
         if character then PER_CHARACTER[name .. "|" .. character] = false else INSTALLED[name][3] = false end
     end,
@@ -177,3 +178,35 @@ do
     ns.SetEnabled("ZoomPad", false)
     check(PER_CHARACTER["ZoomPad|Shannbizz"] == false and INSTALLED.ZoomPad[3] == false, "and Turn off both off")
 end
+
+-- The switch is saved, as the game's AddOns list does on Okay, and every
+-- form of a Forever character's name is set.
+do
+    SAVED_ADDONS = 0
+    INSTALLED.ZoomPad = { "0.5.1", false, false }
+    ns.SetEnabled("ZoomPad", true)
+    check(SAVED_ADDONS == 1, "switching saves the game's addon settings")
+    check(PER_CHARACTER["ZoomPad|Shannbizz"] and PER_CHARACTER["ZoomPad|Shannbizz Wolfbane"] and PER_CHARACTER["ZoomPad|Shannbizz-Wolfbane"],
+        "for every form of this character's name")
+    local _, _, willBe = ns.State("ZoomPad")
+    check(willBe == true and ns.db.switched.ZoomPad == true, "it will be on after the reload, and that's remembered")
+    -- After the reload the game kept it off: chat says so, and where to change it.
+    local before2 = #PRINTED
+    ns.CheckSwitched()
+    local said2 = table.concat(PRINTED, " | ", before2 + 1)
+    check(said2:find("ZoomPad didn't come on after the reload", 1, true) and said2:find("AddOns list", 1, true),
+        "if the game kept it off, chat says so after the reload: " .. said2)
+    check(next(ns.db.switched) == nil, "and says it once")
+    -- It did come on: nothing said.
+    ns.SetEnabled("ZoomPad", true)
+    INSTALLED.ZoomPad[2] = true
+    before2 = #PRINTED
+    ns.CheckSwitched()
+    check(#PRINTED == before2, "when it came on, nothing is said")
+    -- /bft debug.
+    before2 = #PRINTED
+    SlashCmdList.BIZZALSFOREVERTOOLKIT("debug zoompad")
+    said2 = table.concat(PRINTED, " | ", before2 + 1)
+    check(said2:find("ZoomPad: GetAddOnInfo", 1, true) and said2:find("Shannbizz Wolfbane = ", 1, true), "/bft debug shows what the game reports: " .. said2)
+end
+

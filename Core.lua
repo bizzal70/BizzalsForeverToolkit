@@ -48,10 +48,24 @@ local ADDON_API = C_AddOns or {}
 -- addon on or off for all characters AND for each character, and a
 -- character's own setting wins (ZoomPad stayed off on a character that had
 -- it switched off, 2026-11-30), so both are read and set.
-local function Me()
-    local ok, name = pcall(UnitName, "player")
-    return ok and type(name) == "string" and name ~= "" and name or nil
+-- Forever characters have a first and a last name (UnitName gives them as
+-- name and realm), and which form the addon list keys a character by is
+-- unknown, so every form is tried: "Shannbizz", "Shannbizz Wolfbane",
+-- "Shannbizz-Wolfbane".
+local function MyNames()
+    local ok, first, last = pcall(UnitName, "player")
+    if not ok or type(first) ~= "string" or first == "" then return {} end
+    local names = { first }
+    if type(last) == "string" and last ~= "" then
+        names[#names + 1] = first .. " " .. last
+        names[#names + 1] = first .. "-" .. last
+    end
+    return names
 end
+
+-- Switches asked for this session: name -> on. The game only applies them
+-- at the next reload, so until then this is what the window shows.
+local switched = {}
 local function Call(name, ...)
     local fn = ADDON_API[name] or _G[name]
     if type(fn) ~= "function" then return nil end
@@ -92,12 +106,11 @@ function ns.State(name)
     if reason == "MISSING" then return "missing" end
     local loaded = Call("IsAddOnLoaded", name) and true or false
     local version = Call("GetAddOnMetadata", name, "Version")
-    local me = Me()
-    local enabled = me and Call("GetAddOnEnableState", name, me)
-    if enabled == nil then enabled = Call("GetAddOnEnableState", name, nil) end
-    if enabled == nil then enabled = Call("GetAddOnEnableState", me, name) end
+    -- After a reload it will be as switched this session, else as it is
+    -- now. (The game's own enable state can't be read reliably for this
+    -- character: it answered "enabled" for one that stayed off.)
     local willBe = loaded
-    if type(enabled) == "number" then willBe = enabled > 0 end
+    if switched[name] ~= nil then willBe = switched[name] end
     if not loaded and reason == nil and version == nil then return "missing" end
     return loaded and "on" or "off", type(version) == "string" and version or nil, willBe
 end
@@ -147,8 +160,19 @@ function ns.SetEnabled(name, on)
     if name == addonName then return end
     local fn = on and "EnableAddOn" or "DisableAddOn"
     Call(fn, name)                           -- every character
-    local me = Me()
-    if me then Call(fn, name, me) end        -- and this one's own setting, which wins
+    for _, me in ipairs(MyNames()) do
+        Call(fn, name, me)                   -- and this one's own setting, which wins
+    end
+    -- Written to the game's addon settings now, as its own AddOns list does
+    -- when you press Okay; without it a reload threw the change away.
+    Call("SaveAddOns")
+    local loaded = Call("IsAddOnLoaded", name) and true or false
+    if on ~= loaded then switched[name] = on else switched[name] = nil end
+    -- Remembered over the reload, to check it took.
+    if ns.db then
+        ns.db.switched = ns.db.switched or {}
+        ns.db.switched[name] = switched[name]
+    end
     if ns.RefreshWindow then ns.RefreshWindow() end
 end
 
@@ -170,6 +194,36 @@ function ns.Open(name)
         return true
     end
     return false
+end
+
+-- After a reload: did each addon switched before it come on (or go off)?
+-- If the game kept one as it was, say so and where to change it instead.
+function ns.CheckSwitched()
+    local asked = ns.db and ns.db.switched
+    if type(asked) ~= "table" then return end
+    for name, on in pairs(asked) do
+        local loaded = Call("IsAddOnLoaded", name) and true or false
+        if loaded ~= on then
+            Print(("%s didn't come %s after the reload: the game kept it %s for this character. "
+                .. "Change it in the game's AddOns list (Esc, then AddOns), and type /bft debug %s to see what the game reports.")
+                :format(ns.Title(name), on and "on" or "off", on and "off" or "on", name))
+        end
+    end
+    ns.db.switched = {}
+end
+
+-- /bft debug <addon>: what the game says about it, for a bug report.
+function ns.Debug(name)
+    local entry
+    for _, candidate in ipairs(ns.ADDONS) do
+        if candidate.name:lower() == tostring(name):lower() then entry = candidate end
+    end
+    name = entry and entry.name or name
+    local function Show(...) local t = {} for i = 1, select("#", ...) do t[i] = tostring((select(i, ...))) end return table.concat(t, ", ") end
+    Print(name .. ": GetAddOnInfo = " .. Show(Call("GetAddOnInfo", name)) .. "; loaded = " .. tostring(Call("IsAddOnLoaded", name)))
+    local states = { "all = " .. tostring(Call("GetAddOnEnableState", name, nil)) }
+    for _, me in ipairs(MyNames()) do states[#states + 1] = me .. " = " .. tostring(Call("GetAddOnEnableState", name, me)) end
+    Print("Enable state: " .. table.concat(states, "; ") .. (switched[name] ~= nil and ("; switched " .. (switched[name] and "on" or "off") .. " this session") or ""))
 end
 
 -- Said once per session: links that need an update.
@@ -210,6 +264,8 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
         ns.db.minimapButton = not ns.db.minimapButton
         ns.UpdateMinimapButton()
         Print("Minimap button " .. (ns.db.minimapButton and "shown." or "hidden. /bft button brings it back."))
+    elseif command == "debug" then
+        if rest == "" then Print("/bft debug <addon name>, for example /bft debug ZoomPad") else ns.Debug(rest) end
     elseif command == "errors" then
         ns.ErrorCommand(rest)
     else
@@ -244,6 +300,7 @@ frame:SetScript("OnEvent", function(self, event, arg)
                 Print(ns.StatusText() .. ". Type /bft to see them all and what each adds to the others.")
             end
             ns.Try("TellOld", TellOld)
+            ns.Try("CheckSwitched", ns.CheckSwitched)
         end)
     end
 end)

@@ -25,6 +25,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | `/bft` | Open or close the window |
 | `/bft check` | Which addons are on, and any that need updating |
 | `/bft button` | Show or hide the minimap button |
+| `/bft debug ZoomPad` | What the game reports about an addon (on, off, why), for a bug report |
 | `/bft errors` | Any errors the Toolkit hit, ready to copy into a bug report |
 
 ## The addons

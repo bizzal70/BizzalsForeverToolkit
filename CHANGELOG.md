@@ -1,5 +1,11 @@
 # Bizzal's Forever Toolkit
 
+## 0.1.4
+
+- **Turn on / Turn off now sticks:** the change is saved to the game's addon settings straight away, as the game's own AddOns list does when you press Okay. Before, a reload threw it away (ZoomPad stayed off).
+- **No false promises:** "On after reload" and "Off after reload" show only for what you switched this session. After the reload, if the game kept an addon as it was, chat says so and points you to the game's AddOns list.
+- **/bft debug <addon>:** what the game reports about an addon, for a bug report.
+
 ## 0.1.3
 
 - **Turn on works on every character:** the game keeps each addon on or off for all characters and also for each character, and a character's own setting wins. Turning on an addon that one character had switched off didn't take on that character, and the window wrongly said "On after reload". Turn on and Turn off now set both, and the window reads this character's own setting.
