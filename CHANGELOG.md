@@ -2,7 +2,7 @@
 
 ## 0.1.5
 
-- **TalentMate joins the Toolkit:** it picks a talent build for your class and the tree you want, from Forever community guides, and says which talent to take with each new point, and why. Installing the Toolkit with the CurseForge app now installs all thirteen addons.
+- **TalentMate joins the Toolkit:** it picks a talent build for your class and the tree you want, from Forever community guides, and says which talent to take with each new point, and why. It's in the /bft window now; the CurseForge app will install it with the Toolkit once CurseForge has approved TalentMate.
 
 ## 0.1.4
 

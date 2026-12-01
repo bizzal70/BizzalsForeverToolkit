@@ -6,7 +6,7 @@ manual-changelog:
   markup-type: markdown
 
 # Sent to CurseForge as the project's relations: installing the Toolkit
-# with the CurseForge app installs all thirteen addons. Each stays its own
+# with the CurseForge app installs all the addons. Each stays its own
 # project and updates on its own.
 required-dependencies:
   - altglance
@@ -20,7 +20,8 @@ required-dependencies:
   - rangeshade
   - sessionrecap
   - swiftquest
-  - talentmate
+  # talentmate goes here once CurseForge approves it (a relation to an
+  # unapproved project is refused, error 1018).
   - zoompad
 
 # Everything a player does not need.
