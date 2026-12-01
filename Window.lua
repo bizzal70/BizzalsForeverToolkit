@@ -8,7 +8,7 @@ local addonName, ns = ...
 
 local WIDTH, PAD, GAP = 880, 14, 12
 local COLUMN = (WIDTH - PAD * 2 - GAP) / 2
-local ROW, LINK = 46, 15
+local ROW = 46
 local ACCENT_R, ACCENT_G, ACCENT_B = 0.85, 0.65, 0.40
 
 local window, blocks, footer
@@ -45,8 +45,8 @@ end
 
 local STATE_WORDS = {
     on = { "On", 0.40, 0.90, 0.40 },
-    off = { "Off", 0.60, 0.60, 0.60 },
-    missing = { "Not installed", 0.60, 0.60, 0.60 },
+    off = { "Off", 0.80, 0.78, 0.74 },
+    missing = { "Not installed", 0.80, 0.78, 0.74 },
 }
 
 -- The words for a link, and their colour.
@@ -57,15 +57,15 @@ function ns.LinkText(item)
     elseif item.status == "old" then
         return "! Update " .. other .. " to " .. link.min .. " for: " .. link.what, 1, 0.6, 0.2
     elseif item.status == "off" then
-        return "Turn on " .. other .. " for: " .. link.what, 0.55, 0.55, 0.55
+        return "Turn on " .. other .. " for: " .. link.what, 0.78, 0.76, 0.72
     end
-    return "Install " .. other .. " for: " .. link.what, 0.55, 0.55, 0.55
+    return "Install " .. other .. " for: " .. link.what, 0.78, 0.76, 0.72
 end
 
 local function CreateBlock(entry)
     local block = CreateFrame("Frame", nil, window)
     block.name = entry.name
-    block.bg = Fill(block, 0.10, 0.09, 0.08, 1)
+    block.bg = Fill(block, 0.09, 0.085, 0.08, 1)
 
     block.icon = block:CreateTexture(nil, "ARTWORK")
     block.icon:SetSize(26, 26)
@@ -88,22 +88,63 @@ local function CreateBlock(entry)
     block.state = Label(block, "GameFontHighlightSmall", "RIGHT")
     block.state:SetPoint("RIGHT", block.open, "LEFT", -8, 0)
 
-    block.what = Label(block, "GameFontDisableSmall")
-    block.what:SetPoint("TOPLEFT", 42, -26)
-    block.what:SetPoint("RIGHT", -8, 0)
+    -- What it does, and what it adds with the others: wrapped onto as many
+    -- lines as they need (placed by Layout, once their height is known).
+    block.what = Label(block, "GameFontHighlightSmall")
+    block.what:SetTextColor(0.85, 0.83, 0.78)   -- light on the dark block, easy to read
+    block.what:SetWordWrap(true)
+    block.what:SetWidth(COLUMN - 50)
     block.what:SetText(entry.what)
 
     block.links = {}
     for index, _ in ipairs(ns.LinksFrom(entry.name)) do
         local line = Label(block, "GameFontHighlightSmall")
-        line:SetPoint("TOPLEFT", 42, -ROW + 4 - (index - 1) * LINK)
-        line:SetPoint("RIGHT", -8, 0)
+        line:SetWordWrap(true)
+        line:SetWidth(COLUMN - 50)
         block.links[index] = line
     end
-    block.height = ROW + #block.links * LINK + 2
-    block:SetSize(COLUMN, block.height)
+    block:SetSize(COLUMN, ROW)
     return block
 end
+
+local function TextHeight(label, fallback)
+    local ok, height = pcall(label.GetStringHeight, label)
+    height = ok and tonumber(height) or nil
+    if not height or height <= 0 then return fallback end
+    return math.ceil(height)
+end
+
+-- Each block as tall as its wrapped text; the columns stacked; the window
+-- as tall as the longer column.
+local TOP = -48
+local function Layout()
+    local columnHeight = { 0, 0 }
+    local half = math.ceil(#blocks / 2)
+    for index, block in ipairs(blocks) do
+        local y = -28
+        block.what:ClearAllPoints()
+        block.what:SetPoint("TOPLEFT", 42, y)
+        y = y - TextHeight(block.what, 12) - 3
+        for _, line in ipairs(block.links) do
+            line:ClearAllPoints()
+            line:SetPoint("TOPLEFT", 42, y)
+            y = y - TextHeight(line, 12) - 2
+        end
+        block.height = math.max(ROW, -y + 6)
+        block:SetHeight(block.height)
+        local column = index <= half and 1 or 2
+        block:ClearAllPoints()
+        block:SetPoint("TOPLEFT", PAD + (column - 1) * (COLUMN + GAP), TOP - columnHeight[column])
+        columnHeight[column] = columnHeight[column] + block.height + 6
+    end
+    local y = TOP - math.max(columnHeight[1], columnHeight[2]) - 4
+    footer:ClearAllPoints()
+    footer:SetPoint("TOPLEFT", PAD, y)
+    footer:SetPoint("TOPRIGHT", -PAD, y)
+    window:SetHeight(-y + 28 + PAD)
+    window.laidOut = -y
+end
+ns.LayoutWindow = Layout
 
 function ns.RefreshWindow()
     if not window or not window:IsShown() then return end
@@ -142,6 +183,7 @@ function ns.RefreshWindow()
     footer.note:SetText(reload and "Switching addons on or off takes effect when you reload."
         or "Each addon updates on its own in the CurseForge app.")
     footer.button.label:SetText(ns.db.minimapButton and "Minimap button: shown" or "Minimap button: hidden")
+    Layout()
 end
 
 local function Fit()
@@ -186,26 +228,17 @@ local function Create()
     close:SetPoint("TOPRIGHT", -8, -8)
 
     blocks = {}
-    local half = math.ceil(#ns.ADDONS / 2)
-    local columnHeight = { 0, 0 }
-    local top = -48
-    for index, entry in ipairs(ns.ADDONS) do
-        local column = index <= half and 1 or 2
-        local block = CreateBlock(entry)
-        block:SetPoint("TOPLEFT", PAD + (column - 1) * (COLUMN + GAP), top - columnHeight[column])
-        columnHeight[column] = columnHeight[column] + block.height + 6
-        blocks[#blocks + 1] = block
+    for _, entry in ipairs(ns.ADDONS) do
+        blocks[#blocks + 1] = CreateBlock(entry)
     end
-    local y = top - math.max(columnHeight[1], columnHeight[2]) - 4
 
     footer = CreateFrame("Frame", nil, window)
-    footer:SetPoint("TOPLEFT", PAD, y)
-    footer:SetPoint("TOPRIGHT", -PAD, y)
     footer:SetHeight(28)
     footer.reload = Button(footer, 130, 26, "Reload to apply", function() ReloadUI() end)
     footer.reload.label:SetTextColor(1, 0.85, 0.3)
     footer.reload:SetPoint("LEFT")
-    footer.note = Label(footer, "GameFontDisableSmall")
+    footer.note = Label(footer, "GameFontHighlightSmall")
+    footer.note:SetTextColor(0.85, 0.83, 0.78)
     footer.note:SetPoint("LEFT", footer.reload, "RIGHT", 10, 0)
     footer.button = Button(footer, 170, 26, "", function()
         ns.db.minimapButton = not ns.db.minimapButton
@@ -213,7 +246,8 @@ local function Create()
         ns.RefreshWindow()
     end)
     footer.button:SetPoint("RIGHT")
-    window:SetSize(WIDTH, -y + 28 + PAD)
+    window:SetWidth(WIDTH)
+    Layout()
     window:SetScript("OnShow", function() ns.RefreshWindow() end)
     window:Hide()   -- a new frame starts shown; ToggleWindow shows it
 end
@@ -224,8 +258,8 @@ function ns.ToggleWindow()
         window:Hide()
     else
         window:Show()
-        Fit()
         ns.RefreshWindow()
+        Fit()
     end
 end
 

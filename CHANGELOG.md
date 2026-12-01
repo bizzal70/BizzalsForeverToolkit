@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.1.2
+
+- **Nothing cut off:** each addon's description and its "With ..." lines wrap onto a second line when they need one, instead of ending in "...", and each block grows to fit.
+- **Easier to read:** the descriptions, the "Install / Turn on ... for" lines, Off and Not installed are a lighter colour against the dark background.
+
 ## 0.1.1
 
 - **On CurseForge:** the first upload. Installing the Toolkit with the CurseForge app installs all twelve addons with it.

@@ -134,3 +134,19 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT("")
 check(not window:IsShown(), "/bft closes the window when it's open")
 BizzalsForeverToolkit_OnAddonCompartmentClick()
 check(window:IsShown(), "the game's addon menu opens it")
+
+-- Long lines wrap: a block grows to fit its text, and the window with it.
+do
+    local _, blocks2 = ns.Window()
+    local junk2
+    for _, block in ipairs(blocks2) do if block.name == "JunkMate" then junk2 = block end end
+    local short = junk2.height
+    local windowBefore = window.laidOut
+    junk2.what.GetStringHeight = function() return 24 end   -- two lines
+    ns.RefreshWindow()
+    check(junk2.height == short + 12, "a description on two lines makes its block taller: " .. short .. " to " .. junk2.height)
+    check(window.laidOut > windowBefore, "and the window too")
+    junk2.what.GetStringHeight = nil
+    ns.RefreshWindow()
+    check(junk2.height == short, "and back when it fits on one")
+end
