@@ -43,6 +43,15 @@ end
 ns.Print = Print
 
 local ADDON_API = C_AddOns or {}
+
+-- This character's name as the addon list knows it. The game keeps each
+-- addon on or off for all characters AND for each character, and a
+-- character's own setting wins (ZoomPad stayed off on a character that had
+-- it switched off, 2026-11-30), so both are read and set.
+local function Me()
+    local ok, name = pcall(UnitName, "player")
+    return ok and type(name) == "string" and name ~= "" and name or nil
+end
 local function Call(name, ...)
     local fn = ADDON_API[name] or _G[name]
     if type(fn) ~= "function" then return nil end
@@ -83,8 +92,10 @@ function ns.State(name)
     if reason == "MISSING" then return "missing" end
     local loaded = Call("IsAddOnLoaded", name) and true or false
     local version = Call("GetAddOnMetadata", name, "Version")
-    local enabled = Call("GetAddOnEnableState", name, nil)
-    if enabled == nil then enabled = Call("GetAddOnEnableState", nil, name) end
+    local me = Me()
+    local enabled = me and Call("GetAddOnEnableState", name, me)
+    if enabled == nil then enabled = Call("GetAddOnEnableState", name, nil) end
+    if enabled == nil then enabled = Call("GetAddOnEnableState", me, name) end
     local willBe = loaded
     if type(enabled) == "number" then willBe = enabled > 0 end
     if not loaded and reason == nil and version == nil then return "missing" end
@@ -134,7 +145,10 @@ end
 -- next reload.
 function ns.SetEnabled(name, on)
     if name == addonName then return end
-    if on then Call("EnableAddOn", name) else Call("DisableAddOn", name) end
+    local fn = on and "EnableAddOn" or "DisableAddOn"
+    Call(fn, name)                           -- every character
+    local me = Me()
+    if me then Call(fn, name, me) end        -- and this one's own setting, which wins
     if ns.RefreshWindow then ns.RefreshWindow() end
 end
 

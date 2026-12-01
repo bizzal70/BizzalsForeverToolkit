@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.1.3
+
+- **Turn on works on every character:** the game keeps each addon on or off for all characters and also for each character, and a character's own setting wins. Turning on an addon that one character had switched off didn't take on that character, and the window wrongly said "On after reload". Turn on and Turn off now set both, and the window reads this character's own setting.
+
 ## 0.1.2
 
 - **Nothing cut off:** each addon's description and its "With ..." lines wrap onto a second line when they need one, instead of ending in "...", and each block grows to fit.

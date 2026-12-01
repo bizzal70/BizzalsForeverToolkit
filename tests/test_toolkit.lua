@@ -23,11 +23,23 @@ C_AddOns = {
         if field == "Version" then return INSTALLED[name][1] end
         if field == "IconTexture" then return "Interface\\Icons\\" .. name end
     end,
-    GetAddOnEnableState = function(name) return INSTALLED[name] and (INSTALLED[name][3] and 2 or 0) or 0 end,
-    EnableAddOn = function(name) INSTALLED[name][3] = true end,
-    DisableAddOn = function(name) INSTALLED[name][3] = false end,
+    -- Like the game: a setting for all characters, and one per character that wins.
+    GetAddOnEnableState = function(name, character)
+        if not INSTALLED[name] then return 0 end
+        local own = character and PER_CHARACTER[name .. "|" .. character]
+        if own ~= nil then return own and 2 or 0 end
+        return INSTALLED[name][3] and 2 or 0
+    end,
+    EnableAddOn = function(name, character)
+        if character then PER_CHARACTER[name .. "|" .. character] = true else INSTALLED[name][3] = true end
+    end,
+    DisableAddOn = function(name, character)
+        if character then PER_CHARACTER[name .. "|" .. character] = false else INSTALLED[name][3] = false end
+    end,
 }
 ReloadUI = function() RELOADED = true end
+PER_CHARACTER = {}
+UnitName = function(unit) if unit == "player" then return "Shannbizz", "Wolfbane" end end
 OPENED = {}
 for _, name in ipairs({ "AltGlance", "JunkMate", "SwiftQuest" }) do
     _G[name .. "_OnAddonCompartmentClick"] = function() OPENED[#OPENED + 1] = name end
@@ -149,4 +161,19 @@ do
     junk2.what.GetStringHeight = nil
     ns.RefreshWindow()
     check(junk2.height == short, "and back when it fits on one")
+end
+
+-- An addon switched off for this character alone: Turn on switches this
+-- character's own setting on too, and the window says so truthfully.
+do
+    INSTALLED.ZoomPad = { "0.5.1", false, true }
+    PER_CHARACTER["ZoomPad|Shannbizz"] = false
+    local state, _, willBe = ns.State("ZoomPad")
+    check(state == "off" and willBe == false, "off for this character, even though it's on for all: no 'on after reload' promise")
+    ns.SetEnabled("ZoomPad", true)
+    state, _, willBe = ns.State("ZoomPad")
+    check(willBe == true and PER_CHARACTER["ZoomPad|Shannbizz"] == true and INSTALLED.ZoomPad[3] == true,
+        "Turn on switches it on for all and for this character")
+    ns.SetEnabled("ZoomPad", false)
+    check(PER_CHARACTER["ZoomPad|Shannbizz"] == false and INSTALLED.ZoomPad[3] == false, "and Turn off both off")
 end
