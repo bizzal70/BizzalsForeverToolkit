@@ -1,0 +1,136 @@
+-- Bizzal's Forever Toolkit against a fake set of installed addons.
+local function check(cond, what) if not cond then error("CHECK FAILED: " .. what, 2) end; io.write("pass  ", what, "\n") end
+
+-- The game's addon list: name -> { version, loaded, enabled }; absent = not installed.
+INSTALLED = {
+    AltGlance = { "0.21.0", true, true }, AuctionMate = { "0.8.1", true, true },
+    FlightDataRecorder = { "0.4.1", true, true }, GamepadMacros = { "0.9.2", true, true },
+    GatherLog = { "0.27.1", true, true }, JunkMate = { "0.46.0", true, true },
+    MacroKit = { "0.17.0", true, true }, MouseTip = { "0.4.1", true, true },
+    RangeShade = { "0.5.2", true, true }, SessionRecap = { "0.7.1", true, true },
+    SwiftQuest = { "0.8.0", true, true }, ZoomPad = { "0.5.1", true, true },
+    BizzalsForeverToolkit = { "0.1.0", true, true },
+}
+C_AddOns = {
+    DoesAddOnExist = function(name) return INSTALLED[name] ~= nil end,
+    GetAddOnInfo = function(name)
+        if not INSTALLED[name] then return name, nil, nil, false, "MISSING" end
+        return name, name, "", true, INSTALLED[name][3] and nil or "DISABLED"
+    end,
+    IsAddOnLoaded = function(name) return INSTALLED[name] and INSTALLED[name][2] or false end,
+    GetAddOnMetadata = function(name, field)
+        if not INSTALLED[name] then return nil end
+        if field == "Version" then return INSTALLED[name][1] end
+        if field == "IconTexture" then return "Interface\\Icons\\" .. name end
+    end,
+    GetAddOnEnableState = function(name) return INSTALLED[name] and (INSTALLED[name][3] and 2 or 0) or 0 end,
+    EnableAddOn = function(name) INSTALLED[name][3] = true end,
+    DisableAddOn = function(name) INSTALLED[name][3] = false end,
+}
+ReloadUI = function() RELOADED = true end
+OPENED = {}
+for _, name in ipairs({ "AltGlance", "JunkMate", "SwiftQuest" }) do
+    _G[name .. "_OnAddonCompartmentClick"] = function() OPENED[#OPENED + 1] = name end
+end
+
+local ns = LoadAddon(ADDON_DIR, "BizzalsForeverToolkit")
+Fire("ADDON_LOADED", "BizzalsForeverToolkit"); Fire("PLAYER_LOGIN")
+local function Said(from) return table.concat(PRINTED, " | ", from + 1) end
+
+-- Versions.
+check(ns.Older("0.7.5", "0.8.0") and not ns.Older("0.8.0", "0.8.0") and not ns.Older("0.10.0", "0.9.9")
+    and ns.Older(nil, "0.1.0") and not ns.Older("1.0", nil), "versions compare part by part (0.10.0 is newer than 0.9.9)")
+
+-- All twelve there: a welcome once, nothing to update.
+local before = #PRINTED
+for _, fn in ipairs(AFTERS) do fn() end
+AFTERS = {}
+local said = Said(before)
+check(said:find("12 of 12 addons on", 1, true) and said:find("/bft", 1, true), "on first login it says how many are on and how to see them: " .. said)
+check(not said:find("needs", 1, true), "and nothing needs updating")
+Fire("PLAYER_LOGIN")
+before = #PRINTED
+for _, fn in ipairs(AFTERS) do fn() end
+AFTERS = {}
+check(#PRINTED == before, "the welcome is said only once")
+
+-- States.
+check(ns.State("JunkMate") == "on", "an addon that's loaded is on")
+INSTALLED.ZoomPad = nil
+check(ns.State("ZoomPad") == "missing", "one that isn't installed is missing")
+INSTALLED.MouseTip[2], INSTALLED.MouseTip[3] = false, false
+check(ns.State("MouseTip") == "off", "one installed but switched off is off")
+check(ns.StatusText() == "10 of 12 addons on, 1 off, 1 not installed", "the summary counts them: " .. ns.StatusText())
+
+-- Links between addons.
+local function Link(from, to)
+    for _, item in ipairs(ns.LinksFrom(from)) do if item.link.to == to then return item end end
+end
+check(Link("JunkMate", "SwiftQuest").status == "working", "JunkMate's upgrade marks work with SwiftQuest 0.8.0")
+INSTALLED.SwiftQuest[1] = "0.7.5"
+local item = Link("JunkMate", "SwiftQuest")
+check(item.status == "old", "with SwiftQuest 0.7.5 they can't")
+before = #PRINTED
+ns.TellOld()
+said = Said(before)
+check(said:find("JunkMate needs SwiftQuest 0.8.0 or newer for a green + on upgrades in your bags and bank; you have 0.7.5. Update SwiftQuest", 1, true),
+    "chat says what needs updating and to what: " .. said)
+local text, r, g = ns.LinkText(item)
+check(text:find("Update SwiftQuest to 0.8.0", 1, true) and r == 1, "the window shows it in orange: " .. text)
+INSTALLED.SwiftQuest[2] = false
+check(Link("JunkMate", "SwiftQuest").status == "off", "a partner that's switched off")
+INSTALLED.SwiftQuest = nil
+check(Link("JunkMate", "SwiftQuest").status == "missing" and ns.LinkText(Link("JunkMate", "SwiftQuest")):find("Install SwiftQuest", 1, true),
+    "and one that isn't installed, offered to install")
+check(#ns.OldLinks() == 0, "a missing partner isn't nagged about")
+INSTALLED.SwiftQuest = { "0.8.0", true, true }
+
+-- Every link names addons in the list.
+for _, link in ipairs(ns.LINKS) do
+    check(ns.Entry(link.from) and ns.Entry(link.to), "the link " .. link.from .. " -> " .. link.to .. " names two of the addons")
+end
+
+-- Switching on and off: takes effect after a reload.
+check(not ns.ReloadNeeded(), "nothing to reload yet")
+ns.SetEnabled("RangeShade", false)
+local state, _, willBe = ns.State("RangeShade")
+check(state == "on" and willBe == false and ns.ReloadNeeded(), "turning one off waits for a reload")
+ns.SetEnabled("RangeShade", true)
+check(not ns.ReloadNeeded(), "turning it back on needs none")
+
+-- Open.
+check(ns.Open("JunkMate") and OPENED[#OPENED] == "JunkMate", "Open calls the addon's own window")
+check(not ns.Open("MouseTip"), "an addon that's off can't be opened")
+
+-- The window.
+ns.ToggleWindow()
+local window, blocks, footer = ns.Window()
+check(window:IsShown() and #blocks == 12, "the window shows all twelve addons")
+local junk
+for _, block in ipairs(blocks) do if block.name == "JunkMate" then junk = block end end
+check(junk.state:GetText() == "On" and junk.open:IsShown() and junk.toggle.label:GetText() == "Turn off",
+    "JunkMate's row: On, Open, Turn off")
+check(#junk.links == 3 and junk.links[1]:GetText():find("+ With SwiftQuest", 1, true), "and what it adds with the others: " .. tostring(junk.links[1]:GetText()))
+local zoom
+for _, block in ipairs(blocks) do if block.name == "ZoomPad" then zoom = block end end
+check(zoom.state:GetText() == "Not installed" and not zoom.toggle:IsShown() and not zoom.open:IsShown(), "a missing addon says so, with no buttons")
+check(not footer.reload:IsShown(), "no reload button until something is switched")
+junk.toggle.__scripts.OnClick(junk.toggle)
+check(junk.state:GetText() == "Off after reload" and footer.reload:IsShown(), "switching shows Off after reload and a reload button")
+footer.reload.__scripts.OnClick(footer.reload)
+check(RELOADED, "which reloads")
+ns.SetEnabled("JunkMate", true)
+
+-- Slash commands.
+before = #PRINTED
+SlashCmdList.BIZZALSFOREVERTOOLKIT("check")
+said = Said(before)
+check(said:find("addons on", 1, true) and said:find("up to date", 1, true), "/bft check: " .. said)
+SlashCmdList.BIZZALSFOREVERTOOLKIT("button")
+check(ns.db.minimapButton == false, "/bft button hides the minimap button")
+SlashCmdList.BIZZALSFOREVERTOOLKIT("button")
+check(ns.db.minimapButton == true, "and shows it again")
+SlashCmdList.BIZZALSFOREVERTOOLKIT("")
+check(not window:IsShown(), "/bft closes the window when it's open")
+BizzalsForeverToolkit_OnAddonCompartmentClick()
+check(window:IsShown(), "the game's addon menu opens it")

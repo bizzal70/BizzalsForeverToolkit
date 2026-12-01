@@ -1,0 +1,49 @@
+# Bizzal's Forever Toolkit
+
+All of Bizzal's World of Warcraft: Forever addons in one install.
+
+Install the Toolkit with the CurseForge app and it installs all twelve addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
+
+## The window (/bft)
+
+Every addon, with:
+
+- its version, and whether it's **on**, **off** or **not installed**;
+- **Open**, for that addon's own window;
+- **Turn on / Turn off**, which takes effect when you reload (a **Reload to apply** button appears);
+- a line saying what it does;
+- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating.
+
+## Told when one needs updating
+
+Some features need a recent enough version of another addon. If one is too old, chat says which to update and to what, once a session ("JunkMate needs SwiftQuest 0.8.0 or newer for a green + on upgrades in your bags and bank; you have 0.7.5. Update SwiftQuest in the CurseForge app."), and the minimap button shows an orange **!**.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `/bft` | Open or close the window |
+| `/bft check` | Which addons are on, and any that need updating |
+| `/bft button` | Show or hide the minimap button |
+| `/bft errors` | Any errors the Toolkit hit, ready to copy into a bug report |
+
+## The addons
+
+| Addon | What it does |
+|---|---|
+| [AltGlance](https://www.curseforge.com/wow/addons/altglance) | All your characters at a glance, a profession planner, and materials mailed to your bank alt |
+| [AuctionMate](https://www.curseforge.com/wow/addons/auctionmate) | Auction house pricing, crafting profit, shopping lists, undercut warnings |
+| [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |
+| [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller |
+| [GatherLog](https://www.curseforge.com/wow/addons/gatherlog) | Where you found ore, herbs, fish, chests and rares, and routes to the best spots |
+| [JunkMate](https://www.curseforge.com/wow/addons/junkmate) | Sells junk, repairs, makes room in your bags, tidies the bank |
+| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec |
+| [MouseTip](https://www.curseforge.com/wow/addons/mousetip) | Tooltips at the mouse |
+| [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range |
+| [SessionRecap](https://www.curseforge.com/wow/addons/sessionrecap) | A running tally of your session |
+| [SwiftQuest](https://www.curseforge.com/wow/addons/swiftquest) | Accepts and hands in quests, and points out upgrades |
+| [ZoomPad](https://www.curseforge.com/wow/addons/zoompad) | On-screen camera zoom buttons |
+
+## Licence
+
+MIT. Source: https://github.com/bizzal70/BizzalsForeverToolkit

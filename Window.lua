@@ -1,0 +1,232 @@
+local addonName, ns = ...
+
+-- The window: every addon in two columns. Each shows its version, whether
+-- it's on, an Open button for its own window, an On/Off switch, a line
+-- saying what it does, and a line for each thing it adds when another of
+-- the addons is there too (green when working, grey when the other is
+-- missing or off, orange when the other needs updating).
+
+local WIDTH, PAD, GAP = 880, 14, 12
+local COLUMN = (WIDTH - PAD * 2 - GAP) / 2
+local ROW, LINK = 46, 15
+local ACCENT_R, ACCENT_G, ACCENT_B = 0.85, 0.65, 0.40
+
+local window, blocks, footer
+
+local function Fill(frame, r, g, b, a, layer)
+    local texture = frame:CreateTexture(nil, layer or "BACKGROUND")
+    texture:SetAllPoints()
+    texture:SetColorTexture(r, g, b, a)
+    return texture
+end
+
+local function Label(parent, font, justify)
+    local label = parent:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
+    label:SetJustifyH(justify or "LEFT")
+    label:SetWordWrap(false)
+    return label
+end
+
+-- A plain button, big enough to tap: a dark box that lights up under the
+-- mouse or the gamepad cursor.
+local function Button(parent, width, height, text, onClick)
+    local button = CreateFrame("Button", nil, parent)
+    button:SetSize(width, height)
+    button.bg = Fill(button, 0.20, 0.15, 0.09, 1)
+    local hover = button:CreateTexture(nil, "HIGHLIGHT")
+    hover:SetAllPoints()
+    hover:SetColorTexture(1, 1, 1, 0.10)
+    button.label = Label(button, "GameFontHighlightSmall", "CENTER")
+    button.label:SetPoint("CENTER")
+    button.label:SetText(text)
+    button:SetScript("OnClick", onClick)
+    return button
+end
+
+local STATE_WORDS = {
+    on = { "On", 0.40, 0.90, 0.40 },
+    off = { "Off", 0.60, 0.60, 0.60 },
+    missing = { "Not installed", 0.60, 0.60, 0.60 },
+}
+
+-- The words for a link, and their colour.
+function ns.LinkText(item)
+    local link, other = item.link, ns.Title(item.link.to)
+    if item.status == "working" then
+        return "+ With " .. other .. ": " .. link.what, 0.45, 0.85, 0.45
+    elseif item.status == "old" then
+        return "! Update " .. other .. " to " .. link.min .. " for: " .. link.what, 1, 0.6, 0.2
+    elseif item.status == "off" then
+        return "Turn on " .. other .. " for: " .. link.what, 0.55, 0.55, 0.55
+    end
+    return "Install " .. other .. " for: " .. link.what, 0.55, 0.55, 0.55
+end
+
+local function CreateBlock(entry)
+    local block = CreateFrame("Frame", nil, window)
+    block.name = entry.name
+    block.bg = Fill(block, 0.10, 0.09, 0.08, 1)
+
+    block.icon = block:CreateTexture(nil, "ARTWORK")
+    block.icon:SetSize(26, 26)
+    block.icon:SetPoint("TOPLEFT", 8, -8)
+    block.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+
+    block.title = Label(block, "GameFontNormal")
+    block.title:SetPoint("TOPLEFT", 42, -8)
+
+    block.toggle = Button(block, 46, 22, "", function()
+        local state, _, willBe = ns.State(entry.name)
+        if state ~= "missing" then ns.SetEnabled(entry.name, not willBe) end
+    end)
+    block.toggle:SetPoint("TOPRIGHT", -6, -6)
+    block.open = Button(block, 52, 22, "Open", function()
+        if ns.Open(entry.name) then window:Hide() end
+    end)
+    block.open:SetPoint("RIGHT", block.toggle, "LEFT", -6, 0)
+
+    block.state = Label(block, "GameFontHighlightSmall", "RIGHT")
+    block.state:SetPoint("RIGHT", block.open, "LEFT", -8, 0)
+
+    block.what = Label(block, "GameFontDisableSmall")
+    block.what:SetPoint("TOPLEFT", 42, -26)
+    block.what:SetPoint("RIGHT", -8, 0)
+    block.what:SetText(entry.what)
+
+    block.links = {}
+    for index, _ in ipairs(ns.LinksFrom(entry.name)) do
+        local line = Label(block, "GameFontHighlightSmall")
+        line:SetPoint("TOPLEFT", 42, -ROW + 4 - (index - 1) * LINK)
+        line:SetPoint("RIGHT", -8, 0)
+        block.links[index] = line
+    end
+    block.height = ROW + #block.links * LINK + 2
+    block:SetSize(COLUMN, block.height)
+    return block
+end
+
+function ns.RefreshWindow()
+    if not window or not window:IsShown() then return end
+    window.status:SetText(ns.StatusText())
+    for _, block in ipairs(blocks) do
+        local name = block.name
+        local state, version, willBe = ns.State(name)
+        local icon = (C_AddOns and C_AddOns.GetAddOnMetadata and select(2, pcall(C_AddOns.GetAddOnMetadata, name, "IconTexture")))
+        block.icon:SetTexture(type(icon) == "string" and icon or "Interface\\Icons\\INV_Misc_QuestionMark")
+        block.icon:SetDesaturated(state ~= "on")
+        block.title:SetText(ns.Title(name) .. (version and ("  |cff888888" .. version .. "|r") or ""))
+        local words = STATE_WORDS[state] or STATE_WORDS.missing
+        local text, r, g, b = words[1], words[2], words[3], words[4]
+        if state ~= "missing" and willBe ~= (state == "on") then
+            text, r, g, b = (willBe and "On" or "Off") .. " after reload", 1, 0.82, 0
+        end
+        block.state:SetText(text)
+        block.state:SetTextColor(r, g, b)
+        block.open:SetShown(state == "on" and type(_G[name .. "_OnAddonCompartmentClick"]) == "function")
+        block.toggle:SetShown(state ~= "missing")
+        block.toggle.label:SetText(willBe and "Turn off" or "Turn on")
+        block.toggle:SetWidth(willBe and 58 or 56)
+        for index, item in ipairs(ns.LinksFrom(name)) do
+            local line = block.links[index]
+            if line then
+                local words2, lr, lg, lb = ns.LinkText(item)
+                line:SetText(words2)
+                line:SetTextColor(lr, lg, lb)
+            end
+        end
+    end
+    local reload = ns.ReloadNeeded()
+    footer.reload:SetShown(reload)
+    footer.note:ClearAllPoints()
+    if reload then footer.note:SetPoint("LEFT", footer.reload, "RIGHT", 10, 0) else footer.note:SetPoint("LEFT") end
+    footer.note:SetText(reload and "Switching addons on or off takes effect when you reload."
+        or "Each addon updates on its own in the CurseForge app.")
+    footer.button.label:SetText(ns.db.minimapButton and "Minimap button: shown" or "Minimap button: hidden")
+end
+
+local function Fit()
+    local height = window:GetHeight()
+    local okScreen, screenWidth, screenHeight = pcall(function() return UIParent:GetWidth(), UIParent:GetHeight() end)
+    local scale = 1
+    if okScreen and type(screenWidth) == "number" and type(screenHeight) == "number" and screenWidth > 0 and screenHeight > 0 then
+        scale = math.min(1, screenWidth * 0.96 / WIDTH, screenHeight * 0.92 / height)
+    end
+    pcall(window.SetScale, window, scale)
+end
+
+local function Create()
+    window = CreateFrame("Frame", addonName .. "Window", UIParent)
+    window:SetFrameStrata("DIALOG")
+    window:SetClampedToScreen(true)
+    window:EnableMouse(true)
+    window:SetMovable(true)
+    window:RegisterForDrag("LeftButton")
+    window:SetScript("OnDragStart", function(self) self:StartMoving() end)
+    window:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
+    window:SetPoint("CENTER")
+    Fill(window, 0.05, 0.05, 0.06, 0.97)
+    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+            { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local edge = window:CreateTexture(nil, "BORDER")
+        edge:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 0.6)
+        edge:SetPoint(side[1])
+        edge:SetPoint(side[2])
+        if side[3] then edge:SetHeight(1) else edge:SetWidth(1) end
+    end
+    tinsert(UISpecialFrames, window:GetName())   -- Escape closes it
+
+    local title = Label(window, "GameFontNormalLarge")
+    title:SetPoint("TOPLEFT", PAD, -PAD)
+    title:SetText(ns.TITLE)
+    title:SetTextColor(1, 0.85, 0.6)
+    window.status = Label(window, "GameFontHighlightSmall")
+    window.status:SetPoint("LEFT", title, "RIGHT", 14, -1)
+    local close = Button(window, 28, 28, "x", function() window:Hide() end)
+    close.label:SetFontObject("GameFontHighlight")
+    close:SetPoint("TOPRIGHT", -8, -8)
+
+    blocks = {}
+    local half = math.ceil(#ns.ADDONS / 2)
+    local columnHeight = { 0, 0 }
+    local top = -48
+    for index, entry in ipairs(ns.ADDONS) do
+        local column = index <= half and 1 or 2
+        local block = CreateBlock(entry)
+        block:SetPoint("TOPLEFT", PAD + (column - 1) * (COLUMN + GAP), top - columnHeight[column])
+        columnHeight[column] = columnHeight[column] + block.height + 6
+        blocks[#blocks + 1] = block
+    end
+    local y = top - math.max(columnHeight[1], columnHeight[2]) - 4
+
+    footer = CreateFrame("Frame", nil, window)
+    footer:SetPoint("TOPLEFT", PAD, y)
+    footer:SetPoint("TOPRIGHT", -PAD, y)
+    footer:SetHeight(28)
+    footer.reload = Button(footer, 130, 26, "Reload to apply", function() ReloadUI() end)
+    footer.reload.label:SetTextColor(1, 0.85, 0.3)
+    footer.reload:SetPoint("LEFT")
+    footer.note = Label(footer, "GameFontDisableSmall")
+    footer.note:SetPoint("LEFT", footer.reload, "RIGHT", 10, 0)
+    footer.button = Button(footer, 170, 26, "", function()
+        ns.db.minimapButton = not ns.db.minimapButton
+        ns.UpdateMinimapButton()
+        ns.RefreshWindow()
+    end)
+    footer.button:SetPoint("RIGHT")
+    window:SetSize(WIDTH, -y + 28 + PAD)
+    window:SetScript("OnShow", function() ns.RefreshWindow() end)
+    window:Hide()   -- a new frame starts shown; ToggleWindow shows it
+end
+
+function ns.ToggleWindow()
+    if not window then Create() end
+    if window:IsShown() then
+        window:Hide()
+    else
+        window:Show()
+        Fit()
+        ns.RefreshWindow()
+    end
+end
+
+function ns.Window() return window, blocks, footer end

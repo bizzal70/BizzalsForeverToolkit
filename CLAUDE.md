@@ -1,0 +1,15 @@
+# Bizzal's Forever Toolkit
+
+The suite addon: one CurseForge project whose required dependencies (in `.pkgmeta`, sent by the BigWigs packager) are the twelve addons, plus an in-game window (`/bft`) over them. One addon, one repository: `bizzal70/BizzalsForeverToolkit`.
+
+## Workflow
+
+Same as the other addons (see RangeShade's CLAUDE.md): no local `.git`, `python tests/run.py` against the fake API in `tests/wow_stub.lua`, a `v*` tag releases through `.github/workflows/release.yml`. The CurseForge upload is skipped until `## X-Curse-Project-ID:` is in the TOC and the `CF_API_KEY` (or `CF_KEY`) secret is in the repository.
+
+## How it works
+
+- `Core.lua`: `ns.ADDONS` (the twelve, in window order, with one-line descriptions) and `ns.LINKS` (what one addon adds when another is there; `min` = the oldest version of the other one with the needed API). Keep `ns.LINKS` in step when an addon starts or stops using another (grep the addons for `<Name>DB`, `<Name>_` globals and `IsAddOnLoaded`). The `min` versions were read from git history on 2026-11-30: SwiftQuest_IsUpgrade 0.8.0, JunkMate_OwnUse 0.44.0, JunkMateDB.auction per realm 0.21.0.
+- State comes from `C_AddOns` (DoesAddOnExist, GetAddOnInfo reason MISSING, IsAddOnLoaded, GetAddOnEnableState, GetAddOnMetadata). On/Off uses EnableAddOn/DisableAddOn for all characters and needs a reload.
+- **Open** calls each addon's `<Name>_OnAddonCompartmentClick`, which every one of the twelve defines.
+- The window is two columns, scaled down to fit the screen (handheld). Not parented to any Blizzard frame.
+- Not yet run in game (2026-11-30).

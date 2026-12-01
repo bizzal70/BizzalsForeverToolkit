@@ -1,0 +1,33 @@
+# Tells the release packager what goes in the zip players download.
+package-as: BizzalsForeverToolkit
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+# Sent to CurseForge as the project's relations: installing the Toolkit
+# with the CurseForge app installs all twelve addons. Each stays its own
+# project and updates on its own.
+required-dependencies:
+  - altglance
+  - auctionmate
+  - fdr-flight-data-recorder
+  - gamepadmacros
+  - gatherlog
+  - junkmate
+  - macrokit
+  - mousetip
+  - rangeshade
+  - sessionrecap
+  - swiftquest
+  - zoompad
+
+# Everything a player does not need.
+ignore:
+  - tests
+  - tools
+  - .github
+  - .luarc.json
+  - CLAUDE.md
+  - README.md
+  - media
