@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.1.1
+
+- **On CurseForge:** the first upload. Installing the Toolkit with the CurseForge app installs all twelve addons with it.
+
 ## 0.1.0
 
 - **First version:** one install for all twelve of Bizzal's Forever addons. On CurseForge it lists each of them as a required dependency, so the CurseForge app installs them all; each is still its own addon and updates on its own.
