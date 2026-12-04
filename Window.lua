@@ -238,6 +238,7 @@ local function Create()
     footer.reload = Button(footer, 130, 26, "Reload to apply", function() ReloadUI() end)
     footer.reload.label:SetTextColor(1, 0.85, 0.3)
     footer.reload:SetPoint("LEFT")
+    if ns.DPad then ns.DPad.Go(footer.reload) end
     footer.note = Label(footer, "GameFontHighlightSmall")
     footer.note:SetTextColor(0.85, 0.83, 0.78)
     footer.note:SetPoint("LEFT", footer.reload, "RIGHT", 10, 0)
