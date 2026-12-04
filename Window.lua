@@ -216,6 +216,7 @@ local function Create()
         if side[3] then edge:SetHeight(1) else edge:SetWidth(1) end
     end
     tinsert(UISpecialFrames, window:GetName())   -- Escape closes it
+    if ns.DPad then ns.DPad.Window(window) end      -- and the controller's cursor goes in
 
     local title = Label(window, "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", PAD, -PAD)
