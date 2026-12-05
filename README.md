@@ -2,7 +2,7 @@
 
 All of Bizzal's World of Warcraft: Forever addons in one install.
 
-Install the Toolkit with the CurseForge app and it installs all thirteen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
+Install the Toolkit with the CurseForge app and it installs all fifteen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
 
 ## The window (/bft)
 
@@ -34,11 +34,13 @@ Some features need a recent enough version of another addon. If one is too old, 
 |---|---|
 | [AltGlance](https://www.curseforge.com/wow/addons/altglance) | All your characters at a glance, a profession planner, and materials mailed to your bank alt |
 | [AuctionMate](https://www.curseforge.com/wow/addons/auctionmate) | Auction house pricing, crafting profit, shopping lists, undercut warnings |
+| [BagMate](https://www.curseforge.com/wow/addons/bagmate) | A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps |
 | [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |
 | [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller |
 | [GatherLog](https://www.curseforge.com/wow/addons/gatherlog) | Where you found ore, herbs, fish, chests and rares, and routes to the best spots |
 | [JunkMate](https://www.curseforge.com/wow/addons/junkmate) | Sells junk, repairs, makes room in your bags, tidies the bank |
 | [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec |
+| [MailMate Forever](https://www.curseforge.com/wow/addons/mailmate-forever) | A clean mail window: take everything in a press, and send to your own characters in a press |
 | [MouseTip](https://www.curseforge.com/wow/addons/mousetip) | Tooltips at the mouse |
 | [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range |
 | [SessionRecap](https://www.curseforge.com/wow/addons/sessionrecap) | A running tally of your session |

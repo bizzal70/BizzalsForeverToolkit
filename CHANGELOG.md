@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.3.0
+
+- **MailMate and BagMate join the Toolkit:** the CurseForge app now installs all fifteen addons. MailMate (on CurseForge as MailMate Forever) is a clean mail window: take everything in a press, and send to your own characters in a press. BagMate is a clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps.
+- **What they add to the others, in the /bft window:** MailMate shows JunkMate's and AltGlance's lists in Quick send, and BagMate runs JunkMate's Tidy up plan at the bank. Both need JunkMate 0.47.0 or newer for that, and the window says if yours is older.
+
 ## 0.2.1
 
 - **The controller's Y:** a greyed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).

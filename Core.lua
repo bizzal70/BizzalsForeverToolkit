@@ -13,11 +13,13 @@ ns.TITLE = "Bizzal's Forever Toolkit"
 ns.ADDONS = {
     { name = "AltGlance", what = "All your characters at a glance, a profession planner, and materials mailed to your bank alt." },
     { name = "AuctionMate", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings." },
+    { name = "BagMate", what = "A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps." },
     { name = "FlightDataRecorder", title = "FDR", what = "Times every flight and counts your next one down to landing." },
     { name = "GamepadMacros", what = "Controller macros: heal yourself, quest item, eat and drink, potion, hearth and more." },
     { name = "GatherLog", what = "Records where you find ore, herbs, fish, chests and rares, and routes you to the best spots." },
     { name = "JunkMate", what = "Sells junk, repairs, makes room in your bags, tidies the bank, prices on tooltips." },
     { name = "MacroKit", what = "Ready-made macros for your class and spec, kept up to date as you level." },
+    { name = "MailMate", title = "MailMate Forever", what = "A clean mail window: take everything in a press, and send to your own characters in a press." },
     { name = "MouseTip", what = "Tooltips at the mouse, or in the corner when you use a controller." },
     { name = "RangeShade", what = "Action buttons go red when your target is out of range." },
     { name = "SessionRecap", what = "A running tally of your session: time, gold, experience, quests, loot." },
@@ -35,6 +37,9 @@ ns.LINKS = {
     { from = "AltGlance", to = "JunkMate", min = "0.44.0", what = "keeps materials your professions use when mailing your bank alt" },
     { from = "AuctionMate", to = "JunkMate", min = "0.21.0", what = "uses JunkMate's auction prices until it has its own" },
     { from = "SwiftQuest", to = "JunkMate", what = "offers to make room in your bags when a reward won't fit" },
+    { from = "MailMate", to = "JunkMate", min = "0.47.0", what = "JunkMate's list of what to mail your other characters, in Quick send" },
+    { from = "MailMate", to = "AltGlance", what = "AltGlance's characters and materials lists, in Quick send" },
+    { from = "BagMate", to = "JunkMate", min = "0.47.0", what = "JunkMate's Tidy up plan, run at the bank" },
     { from = "GamepadMacros", to = "MacroKit", what = "takes over the controller macros MacroKit used to make" },
 }
 

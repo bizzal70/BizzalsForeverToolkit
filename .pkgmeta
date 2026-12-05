@@ -11,11 +11,13 @@ manual-changelog:
 required-dependencies:
   - altglance
   - auctionmate
+  - bagmate
   - fdr-flight-data-recorder
   - gamepadmacros
   - gatherlog
   - junkmate
   - macrokit
+  - mailmate-forever
   - mousetip
   - rangeshade
   - sessionrecap
