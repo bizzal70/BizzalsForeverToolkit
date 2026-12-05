@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.4.0
+
+- **SecondOpinion joins the Toolkit:** the CurseForge app now installs all sixteen addons. SecondOpinion records your fights, shows what to fix first with the evidence, and writes a report your own AI (Claude, ChatGPT, any chat) can coach you from.
+- **What it adds with the others, in the /bft window:** with SessionRecap it shows your leveling pace, and with TalentMate it checks your talents against the build you follow.
+
 ## 0.3.0
 
 - **MailMate and BagMate join the Toolkit:** the CurseForge app now installs all fifteen addons. MailMate (on CurseForge as MailMate Forever) is a clean mail window: take everything in a press, and send to your own characters in a press. BagMate is a clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps.

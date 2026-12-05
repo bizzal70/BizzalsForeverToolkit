@@ -22,6 +22,7 @@ ns.ADDONS = {
     { name = "MailMate", title = "MailMate Forever", what = "A clean mail window: take everything in a press, and send to your own characters in a press." },
     { name = "MouseTip", what = "Tooltips at the mouse, or in the corner when you use a controller." },
     { name = "RangeShade", what = "Action buttons go red when your target is out of range." },
+    { name = "SecondOpinion", what = "Records your fights, shows what to fix first with the evidence, and writes a report your own AI can coach you from." },
     { name = "SessionRecap", what = "A running tally of your session: time, gold, experience, quests, loot." },
     { name = "SwiftQuest", what = "Accepts and hands in quests, and points out which reward is an upgrade." },
     { name = "TalentMate", what = "Picks a talent build for your class and tree, and says which talent to take with each new point, and why." },
@@ -40,6 +41,8 @@ ns.LINKS = {
     { from = "MailMate", to = "JunkMate", min = "0.47.0", what = "JunkMate's list of what to mail your other characters, in Quick send" },
     { from = "MailMate", to = "AltGlance", what = "AltGlance's characters and materials lists, in Quick send" },
     { from = "BagMate", to = "JunkMate", min = "0.47.0", what = "JunkMate's Tidy up plan, run at the bank" },
+    { from = "SecondOpinion", to = "SessionRecap", what = "your leveling pace: experience an hour, and time in fights and flying" },
+    { from = "SecondOpinion", to = "TalentMate", what = "checks your talents against the build you follow in TalentMate" },
     { from = "GamepadMacros", to = "MacroKit", what = "takes over the controller macros MacroKit used to make" },
 }
 

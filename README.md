@@ -2,7 +2,7 @@
 
 All of Bizzal's World of Warcraft: Forever addons in one install.
 
-Install the Toolkit with the CurseForge app and it installs all fifteen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
+Install the Toolkit with the CurseForge app and it installs all sixteen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
 
 ## The window (/bft)
 
@@ -43,6 +43,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [MailMate Forever](https://www.curseforge.com/wow/addons/mailmate-forever) | A clean mail window: take everything in a press, and send to your own characters in a press |
 | [MouseTip](https://www.curseforge.com/wow/addons/mousetip) | Tooltips at the mouse |
 | [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range |
+| [SecondOpinion](https://www.curseforge.com/wow/addons/secondopinion) | Records your fights, shows what to fix first with the evidence, and writes a report your own AI can coach you from |
 | [SessionRecap](https://www.curseforge.com/wow/addons/sessionrecap) | A running tally of your session |
 | [SwiftQuest](https://www.curseforge.com/wow/addons/swiftquest) | Accepts and hands in quests, and points out upgrades |
 | [TalentMate](https://www.curseforge.com/wow/addons/talentmate) | Picks a talent build for your tree, and says which talent to take next, and why |
