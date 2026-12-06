@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.5.1
+
+- **Errors from other addons cost less:** when another addon fails over and over, this one no longer reads the whole error trace each time to check whether it was to blame.
+
 ## 0.5.0
 
 - **CooldownMate joins the Toolkit:** the CurseForge app now installs all seventeen addons. CooldownMate shows only your abilities on cooldown, in one bar you can drag anywhere, with a countdown. It works with macros and in fights.
