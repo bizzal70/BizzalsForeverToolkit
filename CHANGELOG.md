@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.5.0
+
+- **CooldownMate joins the Toolkit:** the CurseForge app now installs all seventeen addons. CooldownMate shows only your abilities on cooldown, in one bar you can drag anywhere, with a countdown. It works with macros and in fights.
+- **SecondOpinion is in this release too.** 0.4.0 added it, but CurseForge could not take that release until SecondOpinion itself was approved; it is now.
+
 ## 0.4.0
 
 - **SecondOpinion joins the Toolkit:** the CurseForge app now installs all sixteen addons. SecondOpinion records your fights, shows what to fix first with the evidence, and writes a report your own AI (Claude, ChatGPT, any chat) can coach you from.

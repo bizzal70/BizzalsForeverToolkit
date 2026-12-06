@@ -14,6 +14,7 @@ ns.ADDONS = {
     { name = "AltGlance", what = "All your characters at a glance, a profession planner, and materials mailed to your bank alt." },
     { name = "AuctionMate", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings." },
     { name = "BagMate", what = "A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps." },
+    { name = "CooldownMate", what = "Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown." },
     { name = "FlightDataRecorder", title = "FDR", what = "Times every flight and counts your next one down to landing." },
     { name = "GamepadMacros", what = "Controller macros: heal yourself, quest item, eat and drink, potion, hearth and more." },
     { name = "GatherLog", what = "Records where you find ore, herbs, fish, chests and rares, and routes you to the best spots." },
