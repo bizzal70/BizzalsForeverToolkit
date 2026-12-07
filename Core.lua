@@ -12,7 +12,7 @@ ns.TITLE = "Bizzal's Forever Toolkit"
 -- The addons, in the order the window lists them.
 ns.ADDONS = {
     { name = "AltGlance", what = "All your characters at a glance, a profession planner, and materials mailed to your bank alt." },
-    { name = "AuctionMate", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings." },
+    { name = "AuctionMate", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants." },
     { name = "BagMate", what = "A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps." },
     { name = "CooldownMate", what = "Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown." },
     { name = "FlightDataRecorder", title = "FDR", what = "Times every flight and counts your next one down to landing." },
@@ -44,6 +44,10 @@ ns.LINKS = {
     { from = "BagMate", to = "JunkMate", min = "0.47.0", what = "JunkMate's Tidy up plan, run at the bank" },
     { from = "SecondOpinion", to = "SessionRecap", what = "your leveling pace: experience an hour, and time in fights and flying" },
     { from = "SecondOpinion", to = "TalentMate", what = "checks your talents against the build you follow in TalentMate" },
+    { from = "SecondOpinion", to = "AltGlance", what = "crafted upgrades your other characters can make, in your report" },
+    { from = "SecondOpinion", to = "AuctionMate", min = "1.7.0", what = "lists the gear for sale in your report, for your AI to pick from" },
+    { from = "AuctionMate", to = "SecondOpinion", min = "0.11.0", what = "an Upgrades tab of the gear your AI's plan wants, its picks first" },
+    { from = "BagMate", to = "SecondOpinion", min = "0.10.0", what = "gear your plan wants grouped first in your bags, under For your plan" },
     { from = "GamepadMacros", to = "MacroKit", what = "takes over the controller macros MacroKit used to make" },
 }
 

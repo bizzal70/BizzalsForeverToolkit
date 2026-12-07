@@ -12,7 +12,7 @@ Every addon, with:
 - **Open**, for that addon's own window;
 - **Turn on / Turn off**, which takes effect when you reload (a **Reload to apply** button appears);
 - a line saying what it does;
-- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating.
+- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank", or AuctionMate's "+ With SecondOpinion: an Upgrades tab of the gear your AI's plan wants, its picks first". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating.
 
 ## Told when one needs updating
 
@@ -33,7 +33,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | Addon | What it does |
 |---|---|
 | [AltGlance](https://www.curseforge.com/wow/addons/altglance) | All your characters at a glance, a profession planner, and materials mailed to your bank alt |
-| [AuctionMate](https://www.curseforge.com/wow/addons/auctionmate) | Auction house pricing, crafting profit, shopping lists, undercut warnings |
+| [AuctionMate](https://www.curseforge.com/wow/addons/auctionmate) | Auction house pricing, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants |
 | [BagMate](https://www.curseforge.com/wow/addons/bagmate) | A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps |
 | [CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate) | Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown |
 | [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |

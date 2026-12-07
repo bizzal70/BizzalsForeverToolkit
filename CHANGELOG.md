@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.5.3
+
+- **New links between the addons**, shown in the window: AuctionMate with SecondOpinion (an Upgrades tab of the gear your AI's plan wants, its picks first; needs SecondOpinion 0.11.0), SecondOpinion with AuctionMate (gear for sale in your report, for your AI to pick from; needs AuctionMate 1.7.0), BagMate with SecondOpinion (gear your plan wants grouped first in your bags; needs SecondOpinion 0.10.0), and SecondOpinion with AltGlance (crafted upgrades your other characters can make).
+
 ## 0.5.2
 
 - **The controller cursor does less in the background:** it only looks the window over while a controller is in use, and once a second (not four times) while it stays on one button.
