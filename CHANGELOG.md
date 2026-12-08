@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.5.6
+
+- **Greyed-out buttons** in MacroKit's and GamepadMacros' lines in the window: MacroKit 0.23.0 greys out Missing Buff while you're fully buffed, and GamepadMacros 0.13.0 greys out Eat & Drink, Potion and Quest Item while your bags have nothing for them. They light up again when there's something to use. `/macrokit dim` and `/gpm dim` turn it off or on.
+
 ## 0.5.5
 
 - **MacroKit's seal check** (MacroKit 0.22.0) is in MacroKit's line in the window: for paladins, after each fight it says whether Seal of the Crusader was judged and, if not, why. `/macrokit seals` shows the last fights. MacroKit 0.22.1 also fixes Ret Rotation so the Crusader is always judged.

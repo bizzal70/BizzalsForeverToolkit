@@ -37,10 +37,10 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [BagMate](https://www.curseforge.com/wow/addons/bagmate) | A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps |
 | [CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate) | Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it |
 | [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |
-| [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller |
+| [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller, greyed out while your bags have nothing for them |
 | [GatherLog](https://www.curseforge.com/wow/addons/gatherlog) | Where you found ore, herbs, fish, chests and rares, and routes to the best spots |
 | [JunkMate](https://www.curseforge.com/wow/addons/junkmate) | Sells junk, repairs, makes room in your bags, tidies the bank |
-| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec, and for paladins a seal check: was Seal of the Crusader judged each fight, and if not, why |
+| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec, greyed out when they have nothing to cast, and for paladins a seal check: was Seal of the Crusader judged each fight, and if not, why |
 | [MailMate Forever](https://www.curseforge.com/wow/addons/mailmate-forever) | A clean mail window: take everything in a press, and send to your own characters in a press |
 | [MouseTip](https://www.curseforge.com/wow/addons/mousetip) | Tooltips at the mouse |
 | [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range |
