@@ -14,7 +14,7 @@ ns.ADDONS = {
     { name = "AltGlance", what = "All your characters at a glance, a profession planner, and materials mailed to your bank alt." },
     { name = "AuctionMate", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants." },
     { name = "BagMate", what = "A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps." },
-    { name = "CooldownMate", what = "Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown." },
+    { name = "CooldownMate", what = "Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it." },
     { name = "FlightDataRecorder", title = "FDR", what = "Times every flight and counts your next one down to landing." },
     { name = "GamepadMacros", what = "Controller macros: heal yourself, quest item, eat and drink, potion, hearth and more." },
     { name = "GatherLog", what = "Records where you find ore, herbs, fish, chests and rares, and routes you to the best spots." },
@@ -49,6 +49,7 @@ ns.LINKS = {
     { from = "AuctionMate", to = "SecondOpinion", min = "0.11.0", what = "an Upgrades tab of the gear your AI's plan wants, its picks first" },
     { from = "BagMate", to = "SecondOpinion", min = "0.10.0", what = "gear your plan wants grouped first in your bags, under For your plan" },
     { from = "GamepadMacros", to = "MacroKit", what = "takes over the controller macros MacroKit used to make" },
+    { from = "MacroKit", to = "CooldownMate", min = "0.2.0", what = "your missing buffs show above CooldownMate's bar instead, so there is one row, not two" },
 }
 
 local function Print(text)

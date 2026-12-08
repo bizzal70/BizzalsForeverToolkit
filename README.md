@@ -35,7 +35,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [AltGlance](https://www.curseforge.com/wow/addons/altglance) | All your characters at a glance, a profession planner, and materials mailed to your bank alt |
 | [AuctionMate](https://www.curseforge.com/wow/addons/auctionmate) | Auction house pricing, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants |
 | [BagMate](https://www.curseforge.com/wow/addons/bagmate) | A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps |
-| [CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate) | Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown |
+| [CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate) | Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it |
 | [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |
 | [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller |
 | [GatherLog](https://www.curseforge.com/wow/addons/gatherlog) | Where you found ore, herbs, fish, chests and rares, and routes to the best spots |

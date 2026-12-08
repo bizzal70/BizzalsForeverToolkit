@@ -8,7 +8,7 @@ INSTALLED = {
     GatherLog = { "0.27.1", true, true }, JunkMate = { "0.47.0", true, true },
     MacroKit = { "0.17.0", true, true }, MouseTip = { "0.4.1", true, true },
     RangeShade = { "0.5.2", true, true }, SecondOpinion = { "0.11.1", true, true }, SessionRecap = { "0.7.1", true, true },
-    BagMate = { "1.0.8", true, true }, CooldownMate = { "0.1.0", true, true }, MailMate = { "1.0.3", true, true },
+    BagMate = { "1.0.8", true, true }, CooldownMate = { "0.2.0", true, true }, MailMate = { "1.0.3", true, true },
     SwiftQuest = { "0.8.0", true, true }, TalentMate = { "0.2.4", true, true }, ZoomPad = { "0.5.1", true, true },
     BizzalsForeverToolkit = { "0.1.0", true, true },
 }

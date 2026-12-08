@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.5.4
+
+- **CooldownMate now shows your missing buffs** (CooldownMate 0.2.0): glowing icons above its cooldown bar for the self-buffs you should have up, and gathering tracking that is off. Click one, or press its key, to cast it.
+- **New link, MacroKit with CooldownMate:** MacroKit's missing-buffs row hides while CooldownMate shows the same row, so you never see two (needs CooldownMate 0.2.0 and MacroKit 0.21.0). The window says when CooldownMate is too old for it.
+
 ## 0.5.3
 
 - **New links between the addons**, shown in the window: AuctionMate with SecondOpinion (an Upgrades tab of the gear your AI's plan wants, its picks first; needs SecondOpinion 0.11.0), SecondOpinion with AuctionMate (gear for sale in your report, for your AI to pick from; needs AuctionMate 1.7.0), BagMate with SecondOpinion (gear your plan wants grouped first in your bags; needs SecondOpinion 0.10.0), and SecondOpinion with AltGlance (crafted upgrades your other characters can make).
