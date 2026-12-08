@@ -40,7 +40,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller |
 | [GatherLog](https://www.curseforge.com/wow/addons/gatherlog) | Where you found ore, herbs, fish, chests and rares, and routes to the best spots |
 | [JunkMate](https://www.curseforge.com/wow/addons/junkmate) | Sells junk, repairs, makes room in your bags, tidies the bank |
-| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec |
+| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec, and for paladins a seal check: was Seal of the Crusader judged each fight, and if not, why |
 | [MailMate Forever](https://www.curseforge.com/wow/addons/mailmate-forever) | A clean mail window: take everything in a press, and send to your own characters in a press |
 | [MouseTip](https://www.curseforge.com/wow/addons/mousetip) | Tooltips at the mouse |
 | [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range |

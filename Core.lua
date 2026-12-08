@@ -19,7 +19,7 @@ ns.ADDONS = {
     { name = "GamepadMacros", what = "Controller macros: heal yourself, quest item, eat and drink, potion, hearth and more." },
     { name = "GatherLog", what = "Records where you find ore, herbs, fish, chests and rares, and routes you to the best spots." },
     { name = "JunkMate", what = "Sells junk, repairs, makes room in your bags, tidies the bank, prices on tooltips." },
-    { name = "MacroKit", what = "Ready-made macros for your class and spec, kept up to date as you level." },
+    { name = "MacroKit", what = "Ready-made macros for your class and spec, kept up to date as you level. Paladins: a seal check says whether Seal of the Crusader was judged each fight, and why not." },
     { name = "MailMate", title = "MailMate Forever", what = "A clean mail window: take everything in a press, and send to your own characters in a press." },
     { name = "MouseTip", what = "Tooltips at the mouse, or in the corner when you use a controller." },
     { name = "RangeShade", what = "Action buttons go red when your target is out of range." },

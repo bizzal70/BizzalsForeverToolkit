@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.5.5
+
+- **MacroKit's seal check** (MacroKit 0.22.0) is in MacroKit's line in the window: for paladins, after each fight it says whether Seal of the Crusader was judged and, if not, why. `/macrokit seals` shows the last fights. MacroKit 0.22.1 also fixes Ret Rotation so the Crusader is always judged.
+
 ## 0.5.4
 
 - **CooldownMate now shows your missing buffs** (CooldownMate 0.2.0): glowing icons above its cooldown bar for the self-buffs you should have up, and gathering tracking that is off. Click one, or press its key, to cast it.
