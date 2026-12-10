@@ -1,0 +1,5 @@
+<Bindings>
+	<Binding name="BIZZALSFOREVERTOOLKIT_OPEN" header="BIZZALSFOREVERTOOLKIT" category="ADDONS">
+		BizzalsForeverToolkit_ToggleWindow()
+	</Binding>
+</Bindings>

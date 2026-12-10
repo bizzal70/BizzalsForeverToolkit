@@ -47,6 +47,20 @@ for _, name in ipairs({ "AltGlance", "JunkMate", "SwiftQuest" }) do
     _G[name .. "_OnAddonCompartmentClick"] = function() OPENED[#OPENED + 1] = name end
 end
 
+-- The game's Options window and the controller's override bindings.
+SETTINGS = {}
+Settings = {
+    RegisterCanvasLayoutCategory = function(panel, name) SETTINGS.panel, SETTINGS.name = panel, name; return { name = name } end,
+    RegisterAddOnCategory = function(category) SETTINGS.category = category end,
+}
+SettingsPanel = CreateFrame("Frame", "SettingsPanel")
+SettingsPanel.CloseButton = CreateFrame("Button", "SettingsPanelCloseButton")
+OVERRIDES = {}
+SetOverrideBinding = function(owner, _, key, action) OVERRIDES[key] = { owner = owner, action = action } end
+ClearOverrideBindings = function(owner)
+    for key, entry in pairs(OVERRIDES) do if entry.owner == owner then OVERRIDES[key] = nil end end
+end
+
 local ns = LoadAddon(ADDON_DIR, "BizzalsForeverToolkit")
 Fire("ADDON_LOADED", "BizzalsForeverToolkit"); Fire("PLAYER_LOGIN")
 local function Said(from) return table.concat(PRINTED, " | ", from + 1) end
@@ -211,3 +225,63 @@ do
     check(said2:find("ZoomPad: GetAddOnInfo", 1, true) and said2:find("Shannbizz Wolfbane = ", 1, true), "/bft debug shows what the game reports: " .. said2)
 end
 
+
+-- The game's Options > AddOns page, and a key binding.
+do
+    check(SETTINGS.name == "Bizzal's Forever Toolkit" and SETTINGS.category, "the Toolkit has a page in Options > AddOns")
+    local open = ns.settingsOpen
+    check(open and open:GetText() == "Open the Toolkit's window", "with a button to open the window")
+    local window = ns.Window()
+    window:Hide()
+    NOW = NOW + 5
+    open.__scripts.PostClick(open, "LeftButton", true)
+    check(window:IsShown(), "the button opens the window (after the game's own close button shuts Options)")
+    open.__scripts.PostClick(open, "LeftButton", false)
+    check(window:IsShown(), "the up half of the same press doesn't close it again")
+    window:Hide()
+    BizzalsForeverToolkit_ToggleWindow()
+    check(window:IsShown() and BINDING_NAME_BIZZALSFOREVERTOOLKIT_OPEN == "Open Bizzal's Forever Toolkit", "the key binding opens it")
+    local h = assert(io.open(ADDON_DIR .. "/Bindings.xml", "r")); local xml = h:read("*a"); h:close()
+    check(xml:find('name="BIZZALSFOREVERTOOLKIT_OPEN"', 1, true) and xml:find("BizzalsForeverToolkit_ToggleWindow()", 1, true),
+        "Bindings.xml lists it")
+end
+
+-- /bft help names the errors command once.
+do
+    local before2 = #PRINTED
+    SlashCmdList.BIZZALSFOREVERTOOLKIT("help")
+    local count = 0
+    for index = before2 + 1, #PRINTED do
+        if tostring(PRINTED[index]):find("errors", 1, true) then count = count + 1 end
+    end
+    check(count == 1, "/bft help lists the errors command once, not twice (" .. count .. ")")
+end
+
+-- The window remembers where you put it.
+do
+    local window = ns.Window()
+    window.GetPoint = function() return "TOPLEFT", UIParent, "TOPLEFT", 40, -60 end
+    window.__scripts.OnDragStop(window)
+    local saved = ns.db.windowPoint
+    check(saved and saved[1] == "TOPLEFT" and saved[3] == 40 and saved[4] == -60, "dragging the window saves where it is")
+    -- A fresh copy (a new session) opens it there.
+    local ns2 = LoadAddon(ADDON_DIR, "BizzalsForeverToolkit")
+    ns2.db = { minimapButton = true, windowPoint = { "TOPLEFT", "TOPLEFT", 40, -60 } }
+    ns2.ToggleWindow()
+    local point = ns2.Window().__point
+    check(point[1] == "TOPLEFT" and point[3] == "TOPLEFT" and point[4] == 40 and point[5] == -60, "and it opens there next time")
+end
+
+-- B closes the error-copy window.
+do
+    ns.ShowErrorCopy()
+    local copy = _G.BizzalsForeverToolkitErrorCopy
+    check(copy and copy:IsShown() and copy.padCloseName, "the error-copy window opens, with a B-to-close button")
+    copy.__scripts.OnShow(copy)
+    local bound = OVERRIDES.PAD2
+    check(bound and bound.action == "CLICK " .. copy.padCloseName .. ":LeftButton", "B is bound to closing it while it's open")
+    copy.padClose.__scripts.OnClick(copy.padClose)
+    check(not copy:IsShown(), "pressing B closes it")
+    copy.__scripts.OnHide(copy)
+    check(OVERRIDES.PAD2 == nil, "and B gets its usual job back")
+end

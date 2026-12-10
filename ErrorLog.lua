@@ -218,7 +218,9 @@ end
 -- The command joins the addon's own slash command, once everything's loaded.
 local hook = CreateFrame("Frame")
 hook:RegisterEvent("PLAYER_LOGIN")
-hook:SetScript("OnEvent", function()
+hook:SetScript("OnEvent", function(self)
+    -- Once: wrapping the command twice would print the errors line twice.
+    self:UnregisterEvent("PLAYER_LOGIN")
     pcall(Log)
     local original = SlashCmdList and SlashCmdList[SLASH]
     if type(original) ~= "function" then return end

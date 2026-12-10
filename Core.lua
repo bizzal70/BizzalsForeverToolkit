@@ -287,9 +287,12 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
         Print("/bft - the window: your addons, what each adds to the others, on and off")
         Print("/bft check - which are on, and any that need updating")
         Print("/bft button - show or hide the minimap button")
-        Print("/bft errors - any errors this addon hit (copy for a bug report)")
+        -- The errors line is added by ErrorLog.lua (once).
     end
 end
+
+BINDING_HEADER_BIZZALSFOREVERTOOLKIT = "Bizzal's Forever Toolkit"
+BINDING_NAME_BIZZALSFOREVERTOOLKIT_OPEN = "Open Bizzal's Forever Toolkit"
 
 function BizzalsForeverToolkit_OnAddonCompartmentClick()
     ns.ToggleWindow()

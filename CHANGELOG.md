@@ -1,5 +1,13 @@
 # Bizzal's Forever Toolkit
 
+## 0.6.0
+
+- **A page in Options > AddOns**, with a button that opens the Toolkit's window.
+- **A key binding:** set a key for "Open Bizzal's Forever Toolkit" in Key Bindings, under AddOns.
+- **The window remembers where you put it:** drag it somewhere and it opens there next time.
+- **B closes the error-copy window** (`/bft errors copy`) on a controller, as Escape does.
+- **`/bft help` lists the errors command once,** not twice.
+
 ## 0.5.6
 
 - **Greyed-out buttons** in MacroKit's and GamepadMacros' lines in the window: MacroKit 0.23.0 greys out Missing Buff while you're fully buffed, and GamepadMacros 0.13.0 greys out Eat & Drink, Potion and Quest Item while your bags have nothing for them. They light up again when there's something to use. `/macrokit dim` and `/gpm dim` turn it off or on.

@@ -14,6 +14,8 @@ Every addon, with:
 - a line saying what it does;
 - what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank", or AuctionMate's "+ With SecondOpinion: an Upgrades tab of the gear your AI's plan wants, its picks first". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating.
 
+Other ways to open it: the Toolkit's page in the game's **Options > AddOns** has an **Open the Toolkit's window** button, and you can set a key for **Open Bizzal's Forever Toolkit** in Key Bindings (under AddOns). The window opens where you last dragged it.
+
 ## Told when one needs updating
 
 Some features need a recent enough version of another addon. If one is too old, chat says which to update and to what, once a session ("JunkMate needs SwiftQuest 0.8.0 or newer for a green + on upgrades in your bags and bank; you have 0.7.5. Update SwiftQuest in the CurseForge app."), and the minimap button shows an orange **!**.

@@ -204,8 +204,19 @@ local function Create()
     window:SetMovable(true)
     window:RegisterForDrag("LeftButton")
     window:SetScript("OnDragStart", function(self) self:StartMoving() end)
-    window:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-    window:SetPoint("CENTER")
+    window:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        -- Remembered, so it opens where you put it next time.
+        local point, _, relativePoint, x, y = self:GetPoint()
+        if point then ns.db.windowPoint = { point, relativePoint, x, y } end
+    end)
+    -- Where you last put it, or the middle.
+    local saved = ns.db and ns.db.windowPoint
+    if type(saved) == "table" and saved[1] then
+        window:SetPoint(saved[1], UIParent, saved[2], saved[3], saved[4])
+    else
+        window:SetPoint("CENTER")
+    end
     Fill(window, 0.05, 0.05, 0.06, 0.97)
     for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
             { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
@@ -266,3 +277,8 @@ function ns.ToggleWindow()
 end
 
 function ns.Window() return window, blocks, footer end
+function ns.WindowShown() return window and window:IsShown() and true or false end
+
+-- For the key binding (Bindings.xml).
+function BizzalsForeverToolkit_ToggleWindow() ns.ToggleWindow() end
+
