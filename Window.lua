@@ -9,7 +9,7 @@ local addonName, ns = ...
 local WIDTH, PAD, GAP = 880, 14, 12
 local COLUMN = (WIDTH - PAD * 2 - GAP) / 2
 local ROW = 46
-local ACCENT_R, ACCENT_G, ACCENT_B = 0.85, 0.65, 0.40
+local ACCENT_R, ACCENT_G, ACCENT_B = 0.85, 0.63, 0.40
 
 local window, blocks, footer
 

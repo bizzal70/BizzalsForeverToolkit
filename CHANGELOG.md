@@ -1,5 +1,14 @@
 # Bizzal's Forever Toolkit
 
+## 0.6.1
+
+- The window's accent is the exact gold-brown the other addons use (it was a shade off).
+- With a controller, B closes the loot window again while one of the Toolkit's windows is open (it used to close the Toolkit's window and leave the loot up).
+- **New links shown in the window:** BagMate with AltGlance (finds a thing in your other characters' bags too), BagMate with AuctionMate (the Recipes tab; needs AuctionMate 1.5.0), AuctionMate with AltGlance (who holds a recipe's reagents, and Plan this craft here; needs AltGlance 0.22.0), AltGlance with AuctionMate (what nobody has for your craft plan goes on a shopping list; needs AuctionMate 0.10.0), and BagMate's border key with JunkMate (needs JunkMate 0.47.6).
+- **Fresher descriptions:** RangeShade's line mentions the flash when an ability is ready again, and MacroKit's the Wand button for priests, mages and warlocks.
+- Under the hood: the shared controller files (PadClose.lua, DPad.lua) are now the same in every addon of the suite.
+- Under the hood: when something inside the addon goes wrong, the error log keeps every answer the code was giving back (a function returning a gap, like 1, nil, 3, lost the 3).
+
 ## 0.6.0
 
 - **A page in Options > AddOns**, with a button that opens the Toolkit's window.

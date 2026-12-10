@@ -3,9 +3,9 @@ local function check(cond, what) if not cond then error("CHECK FAILED: " .. what
 
 -- The game's addon list: name -> { version, loaded, enabled }; absent = not installed.
 INSTALLED = {
-    AltGlance = { "0.21.0", true, true }, AuctionMate = { "1.7.3", true, true },
+    AltGlance = { "0.22.0", true, true }, AuctionMate = { "1.7.3", true, true },
     FlightDataRecorder = { "0.4.1", true, true }, GamepadMacros = { "0.9.2", true, true },
-    GatherLog = { "0.27.1", true, true }, JunkMate = { "0.47.0", true, true },
+    GatherLog = { "0.27.1", true, true }, JunkMate = { "0.47.6", true, true },
     MacroKit = { "0.23.0", true, true }, MouseTip = { "0.4.1", true, true },
     RangeShade = { "0.5.2", true, true }, SecondOpinion = { "0.11.1", true, true }, SessionRecap = { "0.7.1", true, true },
     BagMate = { "1.0.8", true, true }, CooldownMate = { "0.2.0", true, true }, MailMate = { "1.0.3", true, true },
@@ -112,6 +112,19 @@ check(Link("JunkMate", "SwiftQuest").status == "missing" and ns.LinkText(Link("J
     "and one that isn't installed, offered to install")
 check(#ns.OldLinks() == 0, "a missing partner isn't nagged about")
 INSTALLED.SwiftQuest = { "0.8.0", true, true }
+
+-- BagMate's border key needs JunkMate 0.47.6; BagMate, AltGlance and AuctionMate link to each other.
+INSTALLED.JunkMate[1] = "0.47.5"
+local borderKey
+for _, item in ipairs(ns.LinksFrom("BagMate")) do
+    if item.link.to == "JunkMate" and item.link.min == "0.47.6" then borderKey = item end
+end
+check(borderKey and borderKey.status == "old", "BagMate's border key wants JunkMate 0.47.6")
+INSTALLED.JunkMate[1] = "0.47.6"
+local partners = {}
+for _, item in ipairs(ns.LinksFrom("BagMate")) do partners[item.link.to] = true end
+check(partners.AltGlance and partners.AuctionMate, "BagMate links to AltGlance and AuctionMate")
+check(#ns.LinksFrom("AltGlance") >= 2 and #ns.LinksFrom("AuctionMate") >= 3, "AltGlance and AuctionMate link to each other")
 
 -- Every link names addons in the list.
 for _, link in ipairs(ns.LINKS) do
