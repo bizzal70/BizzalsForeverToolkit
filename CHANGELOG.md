@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.6.2
+
+- The minimap button's tooltip goes away when you press the button, so it no longer covers the window it opens (seen with a controller).
+
 ## 0.6.1
 
 - The window's accent is the exact gold-brown the other addons use (it was a shade off).
