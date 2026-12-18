@@ -2,7 +2,7 @@
 
 All of Bizzal's World of Warcraft: Forever addons in one install.
 
-Install the Toolkit with the CurseForge app and it installs all seventeen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
+Install the Toolkit with the CurseForge app and it installs all eighteen addons with it. Each one is still its own addon: it updates on its own, and you can switch any of them off. Type **/bft** in game to see them all.
 
 ## The window (/bft)
 
@@ -37,6 +37,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [AltGlance](https://www.curseforge.com/wow/addons/altglance) | All your characters at a glance, a profession planner, and materials mailed to your bank alt |
 | [AuctionMate](https://www.curseforge.com/wow/addons/auctionmate) | Auction house pricing, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants |
 | [BagMate](https://www.curseforge.com/wow/addons/bagmate) | A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps |
+| [ChatMate Forever](https://www.curseforge.com/wow/addons/chatmate-forever) | Copy chat as text, clickable web links, shorter channel names, timestamps, and chat kept after a reload |
 | [CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate) | Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it |
 | [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |
 | [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller, greyed out while your bags have nothing for them |

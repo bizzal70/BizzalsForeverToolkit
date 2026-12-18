@@ -8,7 +8,7 @@ INSTALLED = {
     GatherLog = { "0.27.1", true, true }, JunkMate = { "0.47.6", true, true },
     MacroKit = { "0.23.0", true, true }, MouseTip = { "0.4.1", true, true },
     RangeShade = { "0.5.2", true, true }, SecondOpinion = { "0.11.1", true, true }, SessionRecap = { "0.7.1", true, true },
-    BagMate = { "1.0.8", true, true }, CooldownMate = { "0.2.0", true, true }, MailMate = { "1.0.3", true, true },
+    BagMate = { "1.0.8", true, true }, ChatMate = { "0.1.2", true, true }, CooldownMate = { "0.2.0", true, true }, MailMate = { "1.0.3", true, true },
     SwiftQuest = { "0.8.0", true, true }, TalentMate = { "0.2.4", true, true }, ZoomPad = { "0.5.1", true, true },
     BizzalsForeverToolkit = { "0.1.0", true, true },
 }
@@ -43,7 +43,7 @@ ReloadUI = function() RELOADED = true end
 PER_CHARACTER = {}
 UnitName = function(unit) if unit == "player" then return "Shannbizz", "Wolfbane" end end
 OPENED = {}
-for _, name in ipairs({ "AltGlance", "JunkMate", "SwiftQuest" }) do
+for _, name in ipairs({ "AltGlance", "JunkMate", "SwiftQuest", "ChatMate" }) do
     _G[name .. "_OnAddonCompartmentClick"] = function() OPENED[#OPENED + 1] = name end
 end
 
@@ -69,12 +69,12 @@ local function Said(from) return table.concat(PRINTED, " | ", from + 1) end
 check(ns.Older("0.7.5", "0.8.0") and not ns.Older("0.8.0", "0.8.0") and not ns.Older("0.10.0", "0.9.9")
     and ns.Older(nil, "0.1.0") and not ns.Older("1.0", nil), "versions compare part by part (0.10.0 is newer than 0.9.9)")
 
--- All seventeen there: a welcome once, nothing to update.
+-- All eighteen there: a welcome once, nothing to update.
 local before = #PRINTED
 for _, fn in ipairs(AFTERS) do fn() end
 AFTERS = {}
 local said = Said(before)
-check(said:find("17 of 17 addons on", 1, true) and said:find("/bft", 1, true), "on first login it says how many are on and how to see them: " .. said)
+check(said:find("18 of 18 addons on", 1, true) and said:find("/bft", 1, true), "on first login it says how many are on and how to see them: " .. said)
 check(not said:find("needs", 1, true), "and nothing needs updating")
 Fire("PLAYER_LOGIN")
 before = #PRINTED
@@ -88,7 +88,7 @@ INSTALLED.ZoomPad = nil
 check(ns.State("ZoomPad") == "missing", "one that isn't installed is missing")
 INSTALLED.MouseTip[2], INSTALLED.MouseTip[3] = false, false
 check(ns.State("MouseTip") == "off", "one installed but switched off is off")
-check(ns.StatusText() == "15 of 17 addons on, 1 off, 1 not installed", "the summary counts them: " .. ns.StatusText())
+check(ns.StatusText() == "16 of 18 addons on, 1 off, 1 not installed", "the summary counts them: " .. ns.StatusText())
 
 -- Links between addons.
 local function Link(from, to)
@@ -146,7 +146,12 @@ check(not ns.Open("MouseTip"), "an addon that's off can't be opened")
 -- The window.
 ns.ToggleWindow()
 local window, blocks, footer = ns.Window()
-check(window:IsShown() and #blocks == 17, "the window shows all seventeen addons")
+check(window:IsShown() and #blocks == 18, "the window shows all eighteen addons")
+do
+    local chat
+    for _, block in ipairs(blocks) do if block.name == "ChatMate" then chat = block end end
+    check(chat and chat.state:GetText() == "On" and chat.open:IsShown() and ns.Title("ChatMate") == "ChatMate Forever", "ChatMate has its row, with Open")
+end
 local junk
 for _, block in ipairs(blocks) do if block.name == "JunkMate" then junk = block end end
 check(junk.state:GetText() == "On" and junk.open:IsShown() and junk.toggle.label:GetText() == "Turn off",

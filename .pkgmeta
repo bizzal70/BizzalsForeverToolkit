@@ -12,6 +12,7 @@ required-dependencies:
   - altglance
   - auctionmate
   - bagmate
+  - chatmate-forever
   - cooldownmate
   - fdr-flight-data-recorder
   - gamepadmacros

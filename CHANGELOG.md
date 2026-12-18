@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.7.0
+
+- **ChatMate Forever joins the Toolkit,** the eighteenth addon: copy chat as text, clickable web links, shorter channel names, timestamps, and chat kept after a reload. The CurseForge app installs it with the rest, and it has its own line in the window (`/bft`), with Open and Turn on / Turn off.
+
 ## 0.6.2
 
 - The minimap button's tooltip goes away when you press the button, so it no longer covers the window it opens (seen with a controller).
