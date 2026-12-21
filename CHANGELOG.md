@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.7.1
+
+- **B, A, X and Y no longer stop working after you close a window by touching the screen.** Back on the controller, the closed window still held them.
+
 ## 0.7.0
 
 - **ChatMate Forever joins the Toolkit,** the eighteenth addon: copy chat as text, clickable web links, shorter channel names, timestamps, and chat kept after a reload. The CurseForge app installs it with the rest, and it has its own line in the window (`/bft`), with Open and Turn on / Turn off.
