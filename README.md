@@ -23,7 +23,7 @@ Playing with a controller? Press **Controller check** in the window, or type `/b
 - **Short tests, one at a time:** an addon's window, Show on map, the game's Options, your bags, your talents, a typed command, the mailbox and the auction house. Press Start, do the three steps, and the page comes back by itself to ask how it went. Y starts the next test and B goes back.
 - **Notes:** when the game blocks something and blames one of our addons, the page keeps which addon, how often and when. After that a controller's buttons can stop working; `/reload` puts them right.
 - **After an update** to the addon or the game, a test says "Updated: test again".
-- **Copy for a bug report** puts the results and notes in a window to copy from. Your characters' names are never in it.
+- **Copy for a bug report** puts the results and notes in a window to copy from. Read it before you post it: the results don't name your characters, but an error message can.
 
 ## Told when one needs updating
 

@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.8.1
+
+- **Correction to the 0.8.0 notes:** they said the bug report never includes your characters' names. The Controller check's results and notes don't, but an error message in the same report can name an item or a character. Read the report before you post it, as the copy window says. Nothing is ever sent by itself.
+
 ## 0.8.0
 
 - **New: Controller check.** Find out whether your controller's buttons keep working with the addons you have on. Press **Controller check** in the Toolkit's window, or type `/bft pad`.
@@ -8,7 +12,7 @@
   - **Picks up after a /reload.** If your buttons stop and you have to reload, it asks about the test you were on.
   - **Asks again after an update.** When an addon or the game changes version, its test says "Updated: test again".
 - **Told when the game blocks one of our addons.** After that a controller's buttons can stop working until a /reload. With a controller in use, chat says so once a session for each addon, and the page keeps a note of it.
-- **Copy for a bug report** (and `/bft errors copy`) now includes the test results and anything the game blocked. It never includes your characters' names.
+- **Copy for a bug report** (and `/bft errors copy`) now includes the test results and anything the game blocked. Read it before you post it: an error message can name an item or a character.
 
 ## 0.7.1
 
