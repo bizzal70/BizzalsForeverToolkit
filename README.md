@@ -25,6 +25,10 @@ Playing with a controller? Press **Controller check** in the window, or type `/b
 - **After an update** to the addon or the game, a test says "Updated: test again".
 - **Copy for a bug report** puts the results and notes in a window to copy from. Read it before you post it: the results don't name your characters, but an error message can.
 
+## Hints for your controller
+
+With a controller, a bar under the Toolkit's windows says what each button does right now, and changes as you move. The pictures match your controller: Xbox, PlayStation or Nintendo style.
+
 ## Told when one needs updating
 
 Some features need a recent enough version of another addon. If one is too old, chat says which to update and to what, once a session ("JunkMate needs SwiftQuest 0.8.0 or newer for a green + on upgrades in your bags and bank; you have 0.7.5. Update SwiftQuest in the CurseForge app."), and the minimap button shows an orange **!**.

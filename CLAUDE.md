@@ -12,5 +12,6 @@ Same as the other addons (see RangeShade's CLAUDE.md): no local `.git`, `python 
 - State comes from `C_AddOns` (DoesAddOnExist, GetAddOnInfo reason MISSING, IsAddOnLoaded, GetAddOnEnableState, GetAddOnMetadata). On/Off uses EnableAddOn/DisableAddOn for all characters and needs a reload.
 - **Open** calls each addon's `<Name>_OnAddonCompartmentClick`, which every one of the seventeen defines.
 - `Check.lua` (0.8.0): the Controller check. Notes `ADDON_ACTION_BLOCKED`/`FORBIDDEN` for our addons in `BizzalsForeverToolkitDB.check.notes`; `TESTS` lists the tests, each with the global names of the windows whose closing ends it (keep them in step when an addon renames its window). It only reads `IsVisible` on the game's windows. Results carry the addon's and the game's version, so an update asks for the test again.
+- `PadHints.lua` (0.9.0): the controller hints, the same file in every addon that has it. `{A}`, `{B}`, `{LB}`... in a text become the game's own pictures (`Fill`) or names (`Say`, for chat). `DPad.lua` puts a bar on every window it handles; a window sets `padHints` for its own words, a button `padDoes`.
 - The window is two columns, scaled down to fit the screen (handheld). Not parented to any Blizzard frame.
 - Not yet run in game (2026-11-30).

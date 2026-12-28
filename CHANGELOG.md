@@ -1,5 +1,11 @@
 # Bizzal's Forever Toolkit
 
+## 0.9.0
+
+- **New with a controller: a hint bar under the window.** It says what each button does right now, and changes as you move: A for what you're on, Y for the green button, B to close or go back.
+- **Pictures that match your controller:** Cross and Circle on a PlayStation controller, A and B on an Xbox one, and Nintendo's letters on theirs. They are the game's own pictures. The Y picture on green buttons follows your controller too; it could stay an Xbox Y before.
+- The hint bar shows only while you use a controller, and goes away in a fight.
+
 ## 0.8.1
 
 - **Correction to the 0.8.0 notes:** they said the bug report never includes your characters' names. The Controller check's results and notes don't, but an error message in the same report can name an item or a character. Read the report before you post it, as the copy window says. Nothing is ever sent by itself.

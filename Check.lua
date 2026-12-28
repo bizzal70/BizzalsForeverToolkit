@@ -103,29 +103,29 @@ end
 local TESTS = {
     { id = "window", addon = { "AltGlance", "SessionRecap", "GatherLog" }, title = "An addon's window",
       watch = { "AltGlanceWindow", "SessionRecapWindow", "GatherLogWindow" }, open = true,
-      steps = "1. Press Start: %s opens.\n2. Move around it with the D-pad.\n3. Close it with B." },
+      steps = "1. Press Start: %s opens.\n2. Move around it with the {DPAD}.\n3. Close it with {B}." },
     { id = "map", addon = { "GatherLog" }, title = "GatherLog's Show on map",
       watch = { "GatherLogWindow", "WorldMapFrame" }, must = "WorldMapFrame", open = true,
       steps = "1. Press Start: GatherLog opens.\n2. Pick a zone and press Show on map.\n3. Close the map, and GatherLog if it's still open.",
       missed = "The map didn't open, so this one doesn't count yet. Pick a zone in GatherLog, then press Show on map." },
     { id = "options", addon = { "BagMate", "MailMate", "AuctionMate" }, title = "The game's Options",
       watch = { "SettingsPanel" }, open = true,
-      steps = "1. Press Start: %s's options open.\n2. Move around with the D-pad.\n3. Close Options with B." },
+      steps = "1. Press Start: %s's options open.\n2. Move around with the {DPAD}.\n3. Close Options with {B}." },
     { id = "bags", addon = { "BagMate" }, title = "Your bags",
       watch = { "ContainerFrameCombinedBags", "ContainerFrame1", "BagMateBags" },
-      steps = "1. Press Start: this page goes away.\n2. Open your bags the way you always do.\n3. Move around, then close them with B." },
+      steps = "1. Press Start: this page goes away.\n2. Open your bags the way you always do.\n3. Move around, then close them with {B}." },
     { id = "talents", addon = { "TalentMate" }, title = "Your talents",
       watch = { "TalentMateHouse", "TalentMateWindow", "PlayerSpellsFrame" },
-      steps = "1. Press Start: this page goes away.\n2. Open your talents the way you always do.\n3. Move around, then close them with B." },
+      steps = "1. Press Start: this page goes away.\n2. Open your talents the way you always do.\n3. Move around, then close them with {B}." },
     { id = "typed", title = "A typed command",
       watch = { addonName .. "Window" },
-      steps = "1. Press Start: this page goes away.\n2. Type /bft in chat: the Toolkit opens.\n3. Close it with B." },
+      steps = "1. Press Start: this page goes away.\n2. Type /bft in chat: the Toolkit opens.\n3. Close it with {B}." },
     { id = "mail", addon = { "MailMate" }, title = "The mailbox", away = "at a mailbox",
       watch = { "MailFrame" },
-      steps = "1. Press Start, then go to a mailbox.\n2. Open it and move around.\n3. Close it with B." },
+      steps = "1. Press Start, then go to a mailbox.\n2. Open it and move around.\n3. Close it with {B}." },
     { id = "auction", addon = { "AuctionMate" }, title = "The auction house", away = "at an auctioneer",
       watch = { "AuctionHouseFrame" },
-      steps = "1. Press Start, then talk to an auctioneer.\n2. Search for something.\n3. Close it with B." },
+      steps = "1. Press Start, then talk to an auctioneer.\n2. Search for something.\n3. Close it with {B}." },
 }
 
 -- The addon a test runs on: the first of its addons that is on.
@@ -322,6 +322,8 @@ local function Create()
     UI.Border(page)
     tinsert(UISpecialFrames, page:GetName())
     if ns.DPad then ns.DPad.Window(page) end
+    -- On a test, B goes back to the list.
+    page.padHints = function() return { close = card:IsShown() and "Back to the list" or "Close" } end
     -- B on a test goes back to the list first; on the list it closes.
     page.padBack = function()
         if card:IsShown() then ShowList() return true end
@@ -429,7 +431,7 @@ function ns.RefreshCheck()
         card.warn:SetText(cardNote or "")
         card.again:SetShown(cardMode == "ask")
         if cardMode == "steps" then
-            card.text:SetText(StepText(cardTest))
+            card.text:SetText(ns.PadHints.Fill(StepText(cardTest), 24))
             card.main.label:SetText("Start")
             card.other.label:SetText("Back to the list")
         elseif cardMode == "ask" then
