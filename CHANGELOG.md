@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.9.2
+
+- The button pictures in the hint line are bigger.
+- On a Back button the hints no longer say "Back" twice, and a greyed-out button is never offered.
+
 ## 0.9.1
 
 - **Fixed: B didn't always close the Toolkit's window.** After the first time, opening the window (with /bft, for example) didn't put the controller's cursor in it, so B did its usual job in the game instead. The cursor goes in every time now, and B closes the window and the Controller check even when the cursor is somewhere else.

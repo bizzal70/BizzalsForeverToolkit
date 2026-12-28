@@ -67,7 +67,7 @@ end
 
 -- "{A} Choose" with pictures (size: how tall, for the text it's in).
 function Hints.Fill(text, size)
-    size = size or 22
+    size = size or 26
     return (text:gsub("{(%u+)}", function(key)
         if not KEYS[key] then return nil end
         local atlas = Hints.Atlas(key)
@@ -101,7 +101,7 @@ local function Words(button)
         end
     end
     if not text then return nil end
-    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|A.-|a", ""):gsub("|T.-|t", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    text = text:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""):gsub("|A.-|a", ""):gsub("|T.-|t", ""):gsub("^[%s<]+", ""):gsub("%s+$", "")
     if text:lower() == "x" then return "Close" end
     if #text < 2 or #text > MAX or text:find("\n", 1, true) then return nil end
     return text
@@ -150,7 +150,7 @@ function Hints.Line(window, options)
         if does ~= close then parts[#parts + 1] = "{A} " .. does end
     end
     local go = options.go
-    if go and go ~= button then parts[#parts + 1] = "{Y} " .. (Words(go) or "Green button") end
+    if go and go ~= button and go.allowed ~= false and Enabled(go) then parts[#parts + 1] = "{Y} " .. (Words(go) or "Green button") end
     if options.back then parts[#parts + 1] = options.back end
     parts[#parts + 1] = "{B} " .. close
     return table.concat(parts, "    ")

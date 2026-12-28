@@ -85,6 +85,9 @@ current = box
 check(Hints.Line(window):find("{A} Type", 1, true) == 1, "on a text box, A types")
 current = close
 check(Hints.Words(close) == "Close" and Hints.Line(window) == "{B} Close", "the x is called Close, and Close isn't said twice")
+close.label.text = "< Back"
+check(Hints.Line(window, { close = "Back" }) == "{B} Back", "a < Back button is the same as B there")
+close.label.text = "x"
 check(Hints.Line(window, { close = "Back" }) == "{A} Close    {B} Back", "unless B does something else there")
 row.padDoes = function() return "Take it" end
 current = row
@@ -94,6 +97,9 @@ check(Hints.Line(window):find("{A} Choose", 1, true) == 1, "words too long for t
 row.text = nil
 buy.disabled = true; current = buy
 check(Hints.Line(window) == "{B} Close", "a greyed-out button isn't offered")
+current = row
+check(Hints.Line(window, { go = buy }) == "{A} Choose    {B} Close", "nor is a greyed-out green button")
+current = buy
 buy.disabled = nil
 check(Hints.Line(window, { front = "{LB}{RB} Tabs", back = "{LT}{RT} Bags", close = "Back" }) == "{LB}{RB} Tabs    {A} Buy now    {LT}{RT} Bags    {B} Back", "a window can add hints of its own")
 check(Hints.Line(other) == nil, "nothing while the cursor is in another window")
@@ -112,7 +118,7 @@ local watch = made[#made]
 watch.scripts.OnUpdate(watch, 0.1)
 check(not bar.shown, "it looks a few times a second, not every frame")
 watch.scripts.OnUpdate(watch, 0.15)
-check(bar.shown and bar.text.text:find("buttony%-normal:22:22:0:0|a Buy now") and bar.point == "TOP", "it shows under the window: " .. bar.text.text)
+check(bar.shown and bar.text.text:find("buttony%-normal:26:26:0:0|a Buy now") and bar.point == "TOP", "it shows under the window: " .. bar.text.text)
 for _ = 1, 5 do watch.scripts.OnUpdate(watch, 0.25) end
 check(bar.text.sets == 1, "and is only written again when it changes")
 style = "ps"; watch.scripts.OnUpdate(watch, 0.25)
