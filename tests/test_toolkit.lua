@@ -283,11 +283,15 @@ do
     local saved = ns.db.windowPoint
     check(saved and saved[1] == "TOPLEFT" and saved[3] == 40 and saved[4] == -60, "dragging the window saves where it is")
     -- A fresh copy (a new session) opens it there.
+    local mark, slash = #Frames(), SlashCmdList.BIZZALSFOREVERTOOLKIT
     local ns2 = LoadAddon(ADDON_DIR, "BizzalsForeverToolkit")
     ns2.db = { minimapButton = true, windowPoint = { "TOPLEFT", "TOPLEFT", 40, -60 } }
     ns2.ToggleWindow()
     local point = ns2.Window().__point
     check(point[1] == "TOPLEFT" and point[3] == "TOPLEFT" and point[4] == 40 and point[5] == -60, "and it opens there next time")
+    -- That second copy is done with: it hears no more events, and /bft is the first one's again.
+    SlashCmdList.BIZZALSFOREVERTOOLKIT = slash
+    for index = mark + 1, #Frames() do Frames()[index].__events = {} end
 end
 
 -- B closes the error-copy window.
@@ -302,4 +306,143 @@ do
     check(not copy:IsShown(), "pressing B closes it")
     copy.__scripts.OnHide(copy)
     check(OVERRIDES.PAD2 == nil, "and B gets its usual job back")
+end
+
+-- The Controller check.
+do
+    local PAD = false
+    InputUtil = { IsGamepadUIEnabled = function() return PAD end }
+    GetBuildInfo = function() return BUILD or "1.60.1" end
+    INSTALLED.ZoomPad = nil
+    for _, name in ipairs({ "GatherLog", "BagMate", "SessionRecap", "MailMate" }) do
+        _G[name .. "_OnAddonCompartmentClick"] = function() OPENED[#OPENED + 1] = name end
+    end
+    Fire("PLAYER_ENTERING_WORLD", true, false)   -- as at every login
+    local main = ns.Window()
+    if not main:IsShown() then ns.ToggleWindow() end
+    local _, _, foot = ns.Window()
+    foot.check.__scripts.OnClick(foot.check)
+    local page, list, card = ns.CheckPage()
+    check(page:IsShown() and not main:IsShown() and list:IsShown() and not card:IsShown(), "Controller check in the window opens the page, on its list")
+    check(#ns.CheckTests() == 8, "with everything on, all eight tests are offered")
+    check(list.lead:GetText():find("controller isn't in use", 1, true), "without a controller it says to pick it up first")
+    check(list.notes:GetText():find("hasn't blocked anything", 1, true), "nothing blocked: it says so")
+    PAD = true
+    ns.RefreshCheck()
+    check(not list.lead:GetText():find("isn't in use", 1, true) and list.lead:GetText():find("0 of 8 done", 1, true), "with one, how many are done: " .. list.lead:GetText())
+
+    local watch
+    for _, f in ipairs(Frames()) do
+        if f.__scripts.OnUpdate and ns.CheckRunning and f.__shown == false and not f.__name and not f.__point then watch = watch or f end
+    end
+    -- Pretends `seconds` go by, looking as often as the game would.
+    local function Pass(seconds)
+        for _ = 1, math.ceil(seconds / 0.25) do
+            for _, f in ipairs(Frames()) do
+                if f.__isCheckWatch and f.__shown then f.__scripts.OnUpdate(f, 0.25) end
+            end
+        end
+    end
+    check(watch, "(the test's watcher is asleep while no test runs)")
+    watch.__isCheckWatch = true
+
+    -- A test from start to finish.
+    list.go.__scripts.OnClick(list.go)
+    check(card:IsShown() and not list:IsShown() and card.title:GetText() == "An addon's window" and card.text:GetText():find("AltGlance opens", 1, true),
+        "Start shows the first test's steps: " .. card.text:GetText())
+    AltGlanceWindow = CreateFrame("Frame", "AltGlanceWindow")
+    local opened = #OPENED
+    card.main.__scripts.OnClick(card.main)
+    check(not page:IsShown() and OPENED[#OPENED] == "AltGlance" and #OPENED == opened + 1, "Start puts the page away and opens the addon")
+    Pass(20)
+    check(not page:IsShown(), "it stays away as long as that window is open")
+    AltGlanceWindow:Hide()
+    Pass(3)
+    check(not page:IsShown(), "and for a few seconds after, to try the buttons")
+    Pass(4)
+    check(page:IsShown() and card:IsShown() and card.text:GetText():find("Did your buttons keep working", 1, true), "then comes back by itself and asks")
+    check(not watch.__shown and ns.db.check.running == nil, "and stops watching")
+    card.main.__scripts.OnClick(card.main)
+    check(list:IsShown() and list.rows[1].state:GetText() == "Works" and list.lead:GetText():find("1 of 8", 1, true), "Yes marks it as working")
+    check(list.go.label:GetText() == "Next: GatherLog's Show on map", "and offers the next one: " .. list.go.label:GetText())
+
+    -- The map test only counts if the map was open.
+    GatherLogWindow = CreateFrame("Frame", "GatherLogWindow")
+    WorldMapFrame:Hide()
+    list.go.__scripts.OnClick(list.go); card.main.__scripts.OnClick(card.main)
+    Pass(1); GatherLogWindow:Hide(); Pass(7)
+    check(page:IsShown() and card.warn:GetText():find("map didn't open", 1, true) and card.main.label:GetText() == "Start", "closed without the map: it doesn't count, and says why")
+    GatherLogWindow:Show(); card.main.__scripts.OnClick(card.main)
+    Pass(1); WorldMapFrame:Show(); Pass(1)
+    -- The game blocks something in the middle.
+    local before2 = #PRINTED
+    Fire("ADDON_ACTION_BLOCKED", "GatherLog", "UseAction()")
+    Fire("ADDON_ACTION_BLOCKED", "GatherLog", "UseAction()")
+    Fire("ADDON_ACTION_BLOCKED", "SomebodyElse", "UseAction()")
+    check(#PRINTED == before2 + 1 and PRINTED[#PRINTED]:find("The game stopped GatherLog", 1, true), "with a controller, chat says so once: " .. PRINTED[#PRINTED])
+    check(#ns.db.check.notes == 1 and ns.db.check.notes[1].count == 2 and ns.db.check.notes[1].version == "0.27.1", "noted once, counted twice; other people's addons are left alone")
+    WorldMapFrame:Hide(); GatherLogWindow:Hide()
+    IN_COMBAT = true; Pass(8)
+    check(not page:IsShown(), "it never comes up in a fight")
+    IN_COMBAT = false; Pass(1)
+    check(page:IsShown() and card.warn:GetText():find("blocked something of GatherLog's", 1, true), "after it, the page says the game blocked something")
+    card.other.__scripts.OnClick(card.other)
+    check(card.main.label:GetText() == "Reload now" and ns.CheckState(ns.CheckTests()[2]) == "stopped", "No: noted, with Reload as the main button")
+    check(page.padBack() == true and list:IsShown() and page.padBack() == false, "B goes back to the list first, then closes")
+    check(list.rows[2].state:GetText() == "Buttons stopped" and list.notes:GetText():find("GatherLog: blocked 2 times", 1, true), "the list shows both: " .. list.notes:GetText())
+
+    -- The report.
+    local report = ns.ErrorText()
+    check(report:find("GatherLog 0.27.1: UseAction() (controller)", 1, true) and report:find("GatherLog's Show on map: Buttons stopped", 1, true), "the bug report has the notes and the results")
+    check(not report:find("Shannbizz", 1, true), "and no character's name")
+
+    -- After an update of the addon, or of the game.
+    INSTALLED.GatherLog[1] = "0.33.0"
+    ns.RefreshCheck()
+    check(list.rows[2].state:GetText() == "Updated: test again" and list.notes:GetText():find("older version", 1, true), "an updated addon is to be tested again, and its note says it's from an older version")
+    BUILD = "1.60.2"
+    check(ns.CheckState(ns.CheckTests()[1]) == "again", "so is everything after a game patch")
+    BUILD = nil
+
+    -- A window that never opens; a test you walk away from; tests away from here.
+    AltGlanceWindow:Hide()
+    ns.StartCheck(ns.CheckTests()[1]); Pass(9)
+    check(page:IsShown() and card.warn:GetText():find("AltGlance didn't open", 1, true), "if the window doesn't open, the page comes back and says so")
+    MailFrame = CreateFrame("Frame", "MailFrame"); MailFrame:Hide()
+    local mail
+    for _, test in ipairs(ns.CheckTests()) do if test.id == "mail" then mail = test end end
+    ns.StartCheck(mail); Pass(120)
+    check(not page:IsShown() and ns.CheckRunning(), "a mailbox test waits until you get there")
+    SlashCmdList.BIZZALSFOREVERTOOLKIT("pad")
+    check(page:IsShown() and list:IsShown() and not ns.CheckRunning(), "/bft pad in the middle calls the test off")
+    IN_COMBAT = true
+    ns.StartCheck(mail)
+    check(not ns.CheckRunning() and PRINTED[#PRINTED]:find("Not in a fight", 1, true), "no test starts in a fight")
+    IN_COMBAT = false
+
+    -- A /reload in the middle of a test: it asks about it. A login doesn't.
+    local function Session(reload)
+        local ns3 = LoadAddon(ADDON_DIR, "BizzalsForeverToolkit")
+        BizzalsForeverToolkitDB.check.running = { id = "bags", at = time() }
+        AFTERS = {}
+        Fire("ADDON_LOADED", "BizzalsForeverToolkit")
+        Fire("PLAYER_ENTERING_WORLD", not reload, reload)
+        for _, fn in ipairs(AFTERS) do fn() end
+        AFTERS = {}
+        return ns3.CheckPage()
+    end
+    local page3, _, card3 = Session(true)
+    check(page3 and page3:IsShown() and card3.title:GetText() == "Your bags" and card3.warn:GetText():find("reloaded during this test", 1, true), "after a /reload mid-test, the page asks about that test")
+    check(Session(false) == nil, "after an ordinary login it stays shut")
+
+    -- Only what you have on.
+    INSTALLED.BagMate[2] = false
+    check(#ns.CheckTests() == 7, "with BagMate off, its bags test is left out, and Options is tested with another addon")
+    INSTALLED.BagMate[2] = true
+
+    -- Start over asks twice.
+    list.clear.__scripts.OnClick(list.clear)
+    check(#ns.db.check.notes == 1 and list.clear.label:GetText() == "Press again", "Start over wants a second press")
+    list.clear.__scripts.OnClick(list.clear)
+    check(#ns.db.check.notes == 0 and ns.NextCheck() == ns.CheckTests()[1], "then clears the notes and results")
 end

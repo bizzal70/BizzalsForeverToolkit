@@ -1,5 +1,15 @@
 # Bizzal's Forever Toolkit
 
+## 0.8.0
+
+- **New: Controller check.** Find out whether your controller's buttons keep working with the addons you have on. Press **Controller check** in the Toolkit's window, or type `/bft pad`.
+  - **Short tests, one at a time.** Press Start and do the three steps. The page comes back by itself and asks if your buttons still work. Tests for addons you don't have on are left out.
+  - **Made for a controller.** Y starts the next test, and B goes back.
+  - **Picks up after a /reload.** If your buttons stop and you have to reload, it asks about the test you were on.
+  - **Asks again after an update.** When an addon or the game changes version, its test says "Updated: test again".
+- **Told when the game blocks one of our addons.** After that a controller's buttons can stop working until a /reload. With a controller in use, chat says so once a session for each addon, and the page keeps a note of it.
+- **Copy for a bug report** (and `/bft errors copy`) now includes the test results and anything the game blocked. It never includes your characters' names.
+
 ## 0.7.1
 
 - **B, A, X and Y no longer stop working after you close a window by touching the screen.** Back on the controller, the closed window still held them.

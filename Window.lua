@@ -43,6 +43,20 @@ local function Button(parent, width, height, text, onClick)
     return button
 end
 
+-- The thin gold-brown line round a window.
+local function Border(frame)
+    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
+            { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
+        local edge = frame:CreateTexture(nil, "BORDER")
+        edge:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 0.6)
+        edge:SetPoint(side[1])
+        edge:SetPoint(side[2])
+        if side[3] then edge:SetHeight(1) else edge:SetWidth(1) end
+    end
+end
+
+ns.UI = { Fill = Fill, Label = Label, Button = Button, Border = Border }   -- for Check.lua
+
 local STATE_WORDS = {
     on = { "On", 0.40, 0.90, 0.40 },
     off = { "Off", 0.80, 0.78, 0.74 },
@@ -186,14 +200,15 @@ function ns.RefreshWindow()
     Layout()
 end
 
-local function Fit()
-    local height = window:GetHeight()
+-- Scaled down to fit the screen (a handheld's is small).
+function ns.FitWindow(frame, width)
+    local height = frame:GetHeight()
     local okScreen, screenWidth, screenHeight = pcall(function() return UIParent:GetWidth(), UIParent:GetHeight() end)
     local scale = 1
     if okScreen and type(screenWidth) == "number" and type(screenHeight) == "number" and screenWidth > 0 and screenHeight > 0 then
-        scale = math.min(1, screenWidth * 0.96 / WIDTH, screenHeight * 0.92 / height)
+        scale = math.min(1, screenWidth * 0.96 / width, screenHeight * 0.92 / height)
     end
-    pcall(window.SetScale, window, scale)
+    pcall(frame.SetScale, frame, scale)
 end
 
 local function Create()
@@ -218,14 +233,7 @@ local function Create()
         window:SetPoint("CENTER")
     end
     Fill(window, 0.05, 0.05, 0.06, 0.97)
-    for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", true }, { "BOTTOMLEFT", "BOTTOMRIGHT", true },
-            { "TOPLEFT", "BOTTOMLEFT" }, { "TOPRIGHT", "BOTTOMRIGHT" } }) do
-        local edge = window:CreateTexture(nil, "BORDER")
-        edge:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 0.6)
-        edge:SetPoint(side[1])
-        edge:SetPoint(side[2])
-        if side[3] then edge:SetHeight(1) else edge:SetWidth(1) end
-    end
+    Border(window)
     tinsert(UISpecialFrames, window:GetName())   -- Escape closes it
     if ns.DPad then ns.DPad.Window(window) end      -- and the controller's cursor goes in
 
@@ -259,6 +267,11 @@ local function Create()
         ns.RefreshWindow()
     end)
     footer.button:SetPoint("RIGHT")
+    footer.check = Button(footer, 130, 26, "Controller check", function()
+        window:Hide()
+        ns.OpenCheck(true)
+    end)
+    footer.check:SetPoint("RIGHT", footer.button, "LEFT", -8, 0)
     window:SetWidth(WIDTH)
     Layout()
     window:SetScript("OnShow", function() ns.RefreshWindow() end)
@@ -272,7 +285,7 @@ function ns.ToggleWindow()
     else
         window:Show()
         ns.RefreshWindow()
-        Fit()
+        ns.FitWindow(window, WIDTH)
     end
 end
 

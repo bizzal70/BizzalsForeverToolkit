@@ -16,6 +16,15 @@ Every addon, with:
 
 Other ways to open it: the Toolkit's page in the game's **Options > AddOns** has an **Open the Toolkit's window** button, and you can set a key for **Open Bizzal's Forever Toolkit** in Key Bindings (under AddOns). The window opens where you last dragged it.
 
+## Controller check
+
+Playing with a controller? Press **Controller check** in the window, or type `/bft pad`, to find out whether your buttons keep working with the addons you have on.
+
+- **Short tests, one at a time:** an addon's window, Show on map, the game's Options, your bags, your talents, a typed command, the mailbox and the auction house. Press Start, do the three steps, and the page comes back by itself to ask how it went. Y starts the next test and B goes back.
+- **Notes:** when the game blocks something and blames one of our addons, the page keeps which addon, how often and when. After that a controller's buttons can stop working; `/reload` puts them right.
+- **After an update** to the addon or the game, a test says "Updated: test again".
+- **Copy for a bug report** puts the results and notes in a window to copy from. Your characters' names are never in it.
+
 ## Told when one needs updating
 
 Some features need a recent enough version of another addon. If one is too old, chat says which to update and to what, once a session ("JunkMate needs SwiftQuest 0.8.0 or newer for a green + on upgrades in your bags and bank; you have 0.7.5. Update SwiftQuest in the CurseForge app."), and the minimap button shows an orange **!**.
@@ -26,9 +35,10 @@ Some features need a recent enough version of another addon. If one is too old, 
 |---|---|
 | `/bft` | Open or close the window |
 | `/bft check` | Which addons are on, and any that need updating |
+| `/bft pad` | Controller check: do your buttons keep working? |
 | `/bft button` | Show or hide the minimap button |
 | `/bft debug ZoomPad` | What the game reports about an addon (on, off, why), for a bug report |
-| `/bft errors` | Any errors the Toolkit hit, ready to copy into a bug report |
+| `/bft errors` | Any errors the Toolkit hit; `/bft errors copy` to copy them, with the Controller check results, into a bug report |
 
 ## The addons
 

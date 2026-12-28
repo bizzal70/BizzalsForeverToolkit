@@ -287,11 +287,14 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
         Print("Minimap button " .. (ns.db.minimapButton and "shown." or "hidden. /bft button brings it back."))
     elseif command == "debug" then
         if rest == "" then Print("/bft debug <addon name>, for example /bft debug ZoomPad") else ns.Debug(rest) end
+    elseif command == "pad" or command == "controller" then
+        ns.OpenCheck()
     elseif command == "errors" then
         ns.ErrorCommand(rest)
     else
         Print("/bft - the window: your addons, what each adds to the others, on and off")
         Print("/bft check - which are on, and any that need updating")
+        Print("/bft pad - Controller check: do your buttons keep working?")
         Print("/bft button - show or hide the minimap button")
         -- The errors line is added by ErrorLog.lua (once).
     end
