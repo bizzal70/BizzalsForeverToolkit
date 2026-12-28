@@ -100,6 +100,7 @@ end
 -- open: the page opens it; else you do. watch: the windows whose closing
 -- ends it. must: a window that has to have been open for it to count.
 -- away: only at an auctioneer or a mailbox, so offered last.
+-- level: not before that level (talents open at 10).
 local TESTS = {
     { id = "window", addon = { "AltGlance", "SessionRecap", "GatherLog" }, title = "An addon's window",
       watch = { "AltGlanceWindow", "SessionRecapWindow", "GatherLogWindow" }, open = true,
@@ -114,7 +115,7 @@ local TESTS = {
     { id = "bags", addon = { "BagMate" }, title = "Your bags",
       watch = { "ContainerFrameCombinedBags", "ContainerFrame1", "BagMateBags" },
       steps = "1. Press Start: this page goes away.\n2. Open your bags the way you always do.\n3. Move around, then close them with {B}." },
-    { id = "talents", addon = { "TalentMate" }, title = "Your talents",
+    { id = "talents", addon = { "TalentMate" }, title = "Your talents", level = 10,
       watch = { "TalentMateHouse", "TalentMateWindow", "PlayerSpellsFrame" },
       steps = "1. Press Start: this page goes away.\n2. Open your talents the way you always do.\n3. Move around, then close them with {B}." },
     { id = "typed", title = "A typed command",
@@ -153,21 +154,48 @@ function ns.CheckState(test)
     return result.works and "works" or "stopped", result
 end
 
+-- True while this character is too low for a test nobody has done yet.
+function ns.CheckTooEarly(test)
+    if not test.level or ns.CheckState(test) ~= "new" then return false end
+    local ok, level = pcall(UnitLevel, "player")
+    return ok and type(level) == "number" and level < test.level
+end
+
 -- The next one to do, those you can do anywhere first.
 function ns.NextCheck()
     for _, away in ipairs({ false, true }) do
         for _, test in ipairs(ns.CheckTests()) do
             local state = ns.CheckState(test)
-            if (test.away ~= nil) == away and (state == "new" or state == "again") then return test end
+            if (test.away ~= nil) == away and (state == "new" or state == "again") and not ns.CheckTooEarly(test) then return test end
         end
     end
+end
+
+-- Where the game's controller cursor is, in a word or two. Only read.
+local function CursorAt()
+    local manager = type(GamepadMode) == "table" and GamepadMode.FrameControlsManager
+    if type(manager) ~= "table" then return "unknown" end
+    if not manager.isUIFocused then return "put away" end
+    local frame = manager.focusedFrame
+    local ok, name = pcall(function() return frame and frame:GetName() end)
+    return ok and type(name) == "string" and name or "a window without a name"
+end
+
+local sawCursor = {}           -- test id -> where the cursor was, in order
+
+local function SawCursor(test)
+    local ok, at = pcall(CursorAt)
+    local list = sawCursor[test.id] or {}
+    sawCursor[test.id] = list
+    if ok and list[#list] ~= at and #list < 6 then list[#list + 1] = at end
 end
 
 function ns.AnswerCheck(test, works, blocked)
     local saved = Saved()
     if not saved then return end
     saved.results[test.id] = { works = works and true or false, version = Version(Owner(test) or addonName), build = Build(),
-        when = time(), pad = PadUI(), blocked = blocked and (blocked.addon .. ": " .. blocked.what) or nil }
+        when = time(), pad = PadUI(), blocked = blocked and (blocked.addon .. ": " .. blocked.what) or nil,
+        cursor = sawCursor[test.id] and #sawCursor[test.id] > 0 and table.concat(sawCursor[test.id], ", ") or nil }
 end
 
 ---------------------------------------------------------------------------
@@ -180,7 +208,7 @@ local cardTest, cardMode, cardNote, cardBlocked   -- what the card shows
 local STATE_WORDS = {
     new = { "Not tested", 0.80, 0.78, 0.74 },
     works = { "Works", 0.40, 0.90, 0.40 },
-    stopped = { "Buttons stopped", 1, 0.45, 0.35 },
+    stopped = { "Didn't all work", 1, 0.45, 0.35 },
     again = { "Updated: test again", 1, 0.82, 0 },
 }
 
@@ -276,6 +304,7 @@ watcher:SetScript("OnUpdate", function(_, elapsed)
             if saved then saved.running = { id = test.id, at = time() } end   -- in case of a /reload
         end
         running.closed = 0
+        SawCursor(test)
     elseif running.opened then
         running.closed = (running.closed or 0) + passed
         if running.closed >= TRY_SECONDS and not Fighting() then
@@ -294,6 +323,7 @@ function ns.StartCheck(test)
     local owner = Owner(test)
     if not owner then return end
     running = { test = test }
+    sawCursor[test.id] = nil
     since = 0
     watcher:Show()
     page:Hide()
@@ -321,7 +351,7 @@ local function Create()
     UI.Fill(page, 0.05, 0.05, 0.06, 0.97)
     UI.Border(page)
     tinsert(UISpecialFrames, page:GetName())
-    if ns.DPad then ns.DPad.Window(page) end
+    ns.CloseWithPadB(page, page:GetName())   -- B, wherever the cursor is
     -- On a test, B goes back to the list.
     page.padHints = function() return { close = card:IsShown() and "Back to the list" or "Close" } end
     -- B on a test goes back to the list first; on the list it closes.
@@ -439,17 +469,17 @@ function ns.RefreshCheck()
                 card.warn:SetText(("The game blocked something of %s's during this test. It's noted."):format(
                     cardBlocked.addon == addonName and "the Toolkit" or ns.Title(cardBlocked.addon)))
             end
-            card.text:SetText("Did your buttons keep working after you closed it?\n\nIf nothing answers your controller now, tap the screen instead.")
+            card.text:SetText(ns.PadHints.Fill("Did it all work: moving around, closing it with {B}, and your buttons afterwards?", 24) .. "\n\nIf nothing answers your controller now, tap the screen instead.")
             card.main.label:SetText("Yes, all worked")
-            card.other.label:SetText("No, some stopped")
+            card.other.label:SetText("No, not all")
         else
-            card.text:SetText("Noted. Reloading puts your buttons right.\n\nTo help fix it, use Copy for a bug report in the list and leave a comment on the addon's CurseForge page.")
+            card.text:SetText("Noted. If your buttons stopped, reloading puts them right.\n\nTo help fix it, use Copy for a bug report in the list and leave a comment on the addon's CurseForge page.")
             card.main.label:SetText("Reload now")
             card.other.label:SetText("Back to the list")
         end
         return
     end
-    local tests, done = ns.CheckTests(), 0
+    local tests, done, early = ns.CheckTests(), 0, 0
     for index, row in ipairs(list.rows) do
         local test = tests[index]
         row.test = test
@@ -459,13 +489,16 @@ function ns.RefreshCheck()
             local words = STATE_WORDS[state]
             if state == "works" or state == "stopped" then done = done + 1 end
             row.title:SetText(test.title)
-            row.state:SetText(state == "new" and test.away and ("When you're " .. test.away) or words[1])
+            local wait = ns.CheckTooEarly(test)
+            if wait then early = early + 1 end
+            row.button:SetShown(not wait)
+            row.state:SetText(wait and ("From level " .. test.level) or state == "new" and test.away and ("When you're " .. test.away) or words[1])
             row.state:SetTextColor(words[2], words[3], words[4])
             row.button.label:SetText(state == "new" and "Test" or "Test again")
         end
     end
     list.lead:SetText((PadUI() and "" or "Your controller isn't in use right now: pick it up first, or these tests prove nothing. ")
-        .. ("Find out whether your buttons keep working with our addons. %d of %d done."):format(done, #tests))
+        .. ("Find out whether your buttons keep working with our addons. %d of %d done."):format(done, #tests - early))
     local text, good = NoteText()
     list.notes:SetText(text)
     if good then list.notes:SetTextColor(0.45, 0.85, 0.45) else list.notes:SetTextColor(1, 0.6, 0.2) end
@@ -504,7 +537,7 @@ function ns.ErrorText()
         local state, result = ns.CheckState(test)
         lines[#lines + 1] = ("%s: %s%s"):format(test.title, STATE_WORDS[state][1],
             result and (" (%s %s, game %s, %s%s)"):format(Owner(test), result.version, result.build, date("%Y-%m-%d %H:%M", result.when),
-                result.blocked and ("; blocked " .. result.blocked) or "") or "")
+                (result.blocked and ("; blocked " .. result.blocked) or "") .. (result.cursor and ("; cursor: " .. result.cursor) or "")) or "")
     end
     lines[#lines + 1] = ("Blocked by the game: %d"):format(#saved.notes)
     for index = #saved.notes, 1, -1 do

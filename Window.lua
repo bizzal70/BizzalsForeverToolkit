@@ -235,7 +235,8 @@ local function Create()
     Fill(window, 0.05, 0.05, 0.06, 0.97)
     Border(window)
     tinsert(UISpecialFrames, window:GetName())   -- Escape closes it
-    if ns.DPad then ns.DPad.Window(window) end      -- and the controller's cursor goes in
+    -- So does the controller's B, wherever the cursor is; and the cursor goes in.
+    ns.CloseWithPadB(window, window:GetName())
 
     local title = Label(window, "GameFontNormalLarge")
     title:SetPoint("TOPLEFT", PAD, -PAD)
@@ -274,7 +275,7 @@ local function Create()
     footer.check:SetPoint("RIGHT", footer.button, "LEFT", -8, 0)
     window:SetWidth(WIDTH)
     Layout()
-    window:SetScript("OnShow", function() ns.RefreshWindow() end)
+    window:HookScript("OnShow", function() ns.RefreshWindow() end)   -- not SetScript: that wipes the controller's part
     window:Hide()   -- a new frame starts shown; ToggleWindow shows it
 end
 

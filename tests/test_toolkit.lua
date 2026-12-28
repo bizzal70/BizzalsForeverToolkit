@@ -324,6 +324,17 @@ do
     foot.check.__scripts.OnClick(foot.check)
     local page, list, card = ns.CheckPage()
     check(page:IsShown() and not main:IsShown() and list:IsShown() and not card:IsShown(), "Controller check in the window opens the page, on its list")
+    -- B closes both windows wherever the controller's cursor is (typed test on
+    -- the Legion Go, 28 Dec 2026: the cursor was elsewhere and B did nothing).
+    page.__scripts.OnShow(page)   -- (the pretend game doesn't run these itself)
+    check(OVERRIDES.PAD2 and OVERRIDES.PAD2.owner == page, "B is borrowed for the page while it is open")
+    page:Hide(); page.__scripts.OnHide(page)
+    check(OVERRIDES.PAD2 == nil, "and handed back when it closes")
+    ns.ToggleWindow(); main.__scripts.OnShow(main)
+    check(OVERRIDES.PAD2 and OVERRIDES.PAD2.owner == main and OVERRIDES.PAD2.action:find("PadClose", 1, true), "the Toolkit's window borrows B too")
+    main.padClose.__scripts.OnClick(main.padClose); main.__scripts.OnHide(main)
+    check(not main:IsShown() and OVERRIDES.PAD2 == nil, "and B closes it")
+    ns.OpenCheck(true)
     check(#ns.CheckTests() == 8, "with everything on, all eight tests are offered")
     check(list.lead:GetText():find("controller isn't in use", 1, true), "without a controller it says to pick it up first")
     check(list.notes:GetText():find("hasn't blocked anything", 1, true), "nothing blocked: it says so")
@@ -354,16 +365,21 @@ do
     local opened = #OPENED
     card.main.__scripts.OnClick(card.main)
     check(not page:IsShown() and OPENED[#OPENED] == "AltGlance" and #OPENED == opened + 1, "Start puts the page away and opens the addon")
-    Pass(20)
+    GamepadMode = { FrameControlsManager = { isUIFocused = true, focusedFrame = AltGlanceWindow } }
+    AltGlanceWindow.GetName = function() return "AltGlanceWindow" end
+    Pass(1); GamepadMode.FrameControlsManager.isUIFocused = false
+    Pass(19)
     check(not page:IsShown(), "it stays away as long as that window is open")
     AltGlanceWindow:Hide()
     Pass(3)
     check(not page:IsShown(), "and for a few seconds after, to try the buttons")
     Pass(4)
-    check(page:IsShown() and card:IsShown() and card.text:GetText():find("Did your buttons keep working", 1, true), "then comes back by itself and asks")
+    check(page:IsShown() and card:IsShown() and card.text:GetText():find("Did it all work", 1, true), "then comes back by itself and asks")
     check(not watch.__shown and ns.db.check.running == nil, "and stops watching")
     card.main.__scripts.OnClick(card.main)
     check(list:IsShown() and list.rows[1].state:GetText() == "Works" and list.lead:GetText():find("1 of 8", 1, true), "Yes marks it as working")
+    check(ns.db.check.results.window.cursor == "AltGlanceWindow, put away", "the result keeps where the cursor was: " .. tostring(ns.db.check.results.window.cursor))
+    GamepadMode = nil
     check(list.go.label:GetText() == "Next: GatherLog's Show on map", "and offers the next one: " .. list.go.label:GetText())
 
     -- The map test only counts if the map was open.
@@ -389,12 +405,31 @@ do
     card.other.__scripts.OnClick(card.other)
     check(card.main.label:GetText() == "Reload now" and ns.CheckState(ns.CheckTests()[2]) == "stopped", "No: noted, with Reload as the main button")
     check(page.padBack() == true and list:IsShown() and page.padBack() == false, "B goes back to the list first, then closes")
-    check(list.rows[2].state:GetText() == "Buttons stopped" and list.notes:GetText():find("GatherLog: blocked 2 times", 1, true), "the list shows both: " .. list.notes:GetText())
+    check(list.rows[2].state:GetText() == "Didn't all work" and list.notes:GetText():find("GatherLog: blocked 2 times", 1, true), "the list shows both: " .. list.notes:GetText())
 
     -- The report.
     local report = ns.ErrorText()
-    check(report:find("GatherLog 0.27.1: UseAction() (controller)", 1, true) and report:find("GatherLog's Show on map: Buttons stopped", 1, true), "the bug report has the notes and the results")
+    check(report:find("GatherLog 0.27.1: UseAction() (controller)", 1, true) and report:find("GatherLog's Show on map: Didn't all work", 1, true), "the bug report has the notes and the results")
     check(not report:find("Shannbizz", 1, true), "and no character's name")
+
+    -- Talents open at level 10: before that the test waits.
+    do
+        local level, talents, index = UnitLevel, nil, nil
+        for i, test in ipairs(ns.CheckTests()) do if test.id == "talents" then talents, index = test, i end end
+        UnitLevel = function() return 6 end
+        ns.RefreshCheck()
+        check(ns.CheckTooEarly(talents) and list.rows[index].state:GetText() == "From level 10" and not list.rows[index].button:IsShown()
+            and list.lead:GetText():find("of 7 done", 1, true), "level 6: the talents test says when, and isn't counted: " .. list.lead:GetText())
+        local results = ns.db.check.results
+        ns.db.check.results = {}
+        for _, test in ipairs(ns.CheckTests()) do if test.id ~= "talents" then ns.AnswerCheck(test, true) end end
+        check(ns.NextCheck() == nil, "nor offered as the next one")
+        ns.db.check.results = results
+        UnitLevel = function() return 10 end
+        ns.RefreshCheck()
+        check(not ns.CheckTooEarly(talents) and list.rows[index].button:IsShown() and list.lead:GetText():find("of 8 done", 1, true), "level 10: it is")
+        UnitLevel = level
+    end
 
     -- After an update of the addon, or of the game.
     INSTALLED.GatherLog[1] = "0.33.0"

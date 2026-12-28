@@ -84,7 +84,8 @@ check(Hints.Line(window, { go = buy }) == "{A} Buy now    {B} Close", "on the gr
 current = box
 check(Hints.Line(window):find("{A} Type", 1, true) == 1, "on a text box, A types")
 current = close
-check(Hints.Line(window):find("{A} Close", 1, true) == 1, "the x is called Close")
+check(Hints.Words(close) == "Close" and Hints.Line(window) == "{B} Close", "the x is called Close, and Close isn't said twice")
+check(Hints.Line(window, { close = "Back" }) == "{A} Close    {B} Back", "unless B does something else there")
 row.padDoes = function() return "Take it" end
 current = row
 check(Hints.Line(window):find("{A} Take it", 1, true) == 1, "a button can say what it does itself")
@@ -127,5 +128,9 @@ watch.scripts.OnUpdate(watch, 0.25)
 check(bar.text.text:find("Back to the list", 1, true), "B says where it goes")
 fighting = true; watch.scripts.OnUpdate(watch, 0.25)
 check(not bar.shown, "it goes away in a fight")
+fighting = false; current = nil; watch.scripts.OnUpdate(watch, 0.25)
+check(not bar.shown, "with the cursor put away it doesn't promise a B that won't work")
+window.padCloseName = "X"; watch.scripts.OnUpdate(watch, 0.25)
+check(bar.shown and bar.text.text:find("Back to the list", 1, true), "a window that borrows B itself still says so")
 
 if failed > 0 then error(failed .. " failed") end

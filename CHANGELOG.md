@@ -1,5 +1,11 @@
 # Bizzal's Forever Toolkit
 
+## 0.9.1
+
+- **Fixed: B didn't always close the Toolkit's window.** After the first time, opening the window (with /bft, for example) didn't put the controller's cursor in it, so B did its usual job in the game instead. The cursor goes in every time now, and B closes the window and the Controller check even when the cursor is somewhere else.
+- **The hint bar no longer promises a B that won't work,** and says "Close" once, not twice, when you're on the x.
+- **Controller check:** the talents test waits until level 10, when talents open. The question now asks whether everything worked, closing with B included. A result also keeps which window the cursor was in, to help find the cause.
+
 ## 0.9.0
 
 - **New with a controller: a hint bar under the window.** It says what each button does right now, and changes as you move: A for what you're on, Y for the green button, B to close or go back.
