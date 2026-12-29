@@ -104,6 +104,22 @@ check(not rows[6].tick:IsShown() and page.result:GetText():find("GamepadMacros",
 page:Hide()
 ns.db.fresh = nil
 
+-- Only some of the addons installed.
+INSTALLED = { SwiftQuest = { "9.0", true, true }, JunkMate = { "9.0", true, true } }
+PER_CHARACTER, ns.db.quick, ns.db.switched = {}, nil, nil
+ns.db.fresh = true
+ns.ToggleQuick(true)
+local words = page.result:GetText()
+check(words:find("Always on: JunkMate.", 1, true), "only the installed ones are called on: " .. words)
+check(words:find("Not installed:|r", 1, true) and words:find("CurseForge app", 1, true) and words:find("MacroKit", 1, true), "it says what isn't installed, and where to get it")
+check(rows[1].tick:IsShown() and not rows[3].tick:IsShown() and not rows[3].box:IsShown() and rows[3].what:GetText():find("Not installed: GatherLog", 1, true) and rows[3].padDoes() == "Not installed", "a choice with none of its addons can't be ticked, and says why")
+Click("gather")
+check(not rows[3].tick:IsShown(), "a press on it does nothing")
+page:Hide()
+INSTALLED = {}
+check(not ns.QuickOffered() and not ns.AnyInstalled(), "the Toolkit alone: not offered")
+ns.db.fresh = nil
+
 -- A new install: /bft opens it the first time, and the next page offers it.
 Fresh()
 local mark, slash, db = #Frames(), SlashCmdList.BIZZALSFOREVERTOOLKIT, BizzalsForeverToolkitDB

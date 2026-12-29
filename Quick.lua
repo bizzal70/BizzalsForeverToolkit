@@ -39,6 +39,19 @@ local function Names(list)
     return table.concat(names, ", ")
 end
 
+-- Split into the ones installed and the ones not.
+local function Split(list)
+    local have, missing = {}, {}
+    for _, name in ipairs(list) do
+        local into = ns.State(name) == "missing" and missing or have
+        into[#into + 1] = name
+    end
+    return have, missing
+end
+
+-- Nothing installed for this choice: it can't be ticked, and says so.
+local function CantPick(pick) return #(Split(pick.addons)) == 0 end
+
 -- Which addons the ticks ask for: name -> true.
 local function Wanted()
     local want = {}
@@ -92,9 +105,16 @@ local function Use()
     Finish("Your choices are saved.")
 end
 
+function ns.AnyInstalled()
+    for _, entry in ipairs(ns.ADDONS) do if ns.State(entry.name) ~= "missing" then return true end end
+    return false
+end
+
 -- Offered by itself only to someone who has just installed the Toolkit.
 function ns.QuickOffered()
-    return ns.db and ns.db.fresh and not Saved().done and true or false
+    if not (ns.db and ns.db.fresh) or Saved().done then return false end
+    -- With none of the other addons there's nothing to choose.
+    return ns.AnyInstalled()
 end
 
 local function Create()
@@ -120,6 +140,7 @@ local function Create()
 
     for index, pick in ipairs(PICKS) do
         local row = UI.Button(page, WIDTH - PAD * 2, ROW - 4, "", function()
+            if CantPick(pick) then return end
             ticked[pick.id] = not ticked[pick.id]
             ns.RefreshQuick()
         end)
@@ -127,11 +148,12 @@ local function Create()
         row.bg:SetColorTexture(0.09, 0.085, 0.08, 1)
         row.label:Hide()
         row.pick = pick
-        row.padDoes = function() return ticked[pick.id] and "Untick" or "Tick" end
+        row.padDoes = function() return CantPick(pick) and "Not installed" or ticked[pick.id] and "Untick" or "Tick" end
         local box = row:CreateTexture(nil, "ARTWORK")
         box:SetSize(28, 28)
         box:SetPoint("LEFT", 8, 0)
         box:SetTexture("Interface\\Buttons\\UI-CheckBox-Up")
+        row.box = box
         row.tick = row:CreateTexture(nil, "OVERLAY")
         row.tick:SetSize(28, 28)
         row.tick:SetPoint("LEFT", 8, 0)
@@ -160,19 +182,33 @@ local function Create()
     close:SetPoint("TOPRIGHT", -8, -8)
 
     -- Room for the longest words, so the page keeps one height.
-    page:SetSize(WIDTH, 68 + #PICKS * ROW + 6 + 122 + 34 + PAD)
+    page:SetSize(WIDTH, 68 + #PICKS * ROW + 6 + 156 + 34 + PAD)
     page:Hide()
 end
 
 function ns.RefreshQuick()
     if not page or not page:IsShown() then return end
-    for _, row in ipairs(rows) do row.tick:SetShown(ticked[row.pick.id] and true or false) end
+    for _, row in ipairs(rows) do
+        local cant = CantPick(row.pick)
+        row.tick:SetShown(ticked[row.pick.id] and not cant)
+        row.box:SetShown(not cant)
+        row.title:SetAlpha(cant and 0.5 or 1)
+        row.what:SetText(cant and "Not installed: " .. Names(row.pick.addons) or row.pick.what)
+    end
     local on, off = ns.QuickChanges(Wanted())
-    local lines = { "Always on: " .. Names(ALWAYS) .. "." }
+    local lines = {}
+    local always = Split(ALWAYS)
+    if #always > 0 then lines[1] = "Always on: " .. Names(always) .. "." end
     if #off > 0 then lines[#lines + 1] = "|cffffd100Turns off:|r " .. Names(off) .. "." end
     if #on > 0 then lines[#lines + 1] = "|cff73d973Turns on:|r " .. Names(on) .. "." end
     if #on + #off == 0 then lines[#lines + 1] = "It is set up this way now."
     else lines[#lines + 1] = "For all your characters. You can change it any time." end
+    -- What the ticks ask for that isn't there.
+    local want, missing = Wanted(), {}
+    for _, entry in ipairs(ns.ADDONS) do
+        if want[entry.name] and ns.State(entry.name) == "missing" then missing[#missing + 1] = entry.name end
+    end
+    if #missing > 0 then lines[#lines + 1] = "|cff999999Not installed:|r " .. Names(missing) .. ". You can add them in the CurseForge app." end
     page.result:SetText(table.concat(lines, "\n"))
 end
 
@@ -181,10 +217,11 @@ end
 -- and the controller if you hold one.
 local function ReadTicks()
     local picks = Saved().picks
+    local function Clear() for _, pick in ipairs(PICKS) do if CantPick(pick) then ticked[pick.id] = false end end end
     if type(picks) == "table" then
         for _, pick in ipairs(PICKS) do ticked[pick.id] = picks[pick.id] ~= false end
         local on, off = ns.QuickChanges(Wanted())
-        if #on + #off == 0 then return end
+        if #on + #off == 0 then Clear() return end
     end
     for _, pick in ipairs(PICKS) do
         local state, _, willBe = ns.State(pick.main)
@@ -198,6 +235,7 @@ local function ReadTicks()
             end
         end
     end
+    Clear()
 end
 
 function ns.ToggleQuick(keep)

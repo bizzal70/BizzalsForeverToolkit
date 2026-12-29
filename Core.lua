@@ -289,7 +289,7 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
     elseif command == "check" then
         Print(ns.StatusText() .. ".")
         local old = ns.OldLinks()
-        if #old == 0 then Print("Everything that works together is up to date.") else TellOld() end
+        if #old > 0 then TellOld() elseif ns.AnyInstalled() then Print("Everything that works together is up to date.") end
     elseif command == "button" then
         ns.db.minimapButton = not ns.db.minimapButton
         ns.UpdateMinimapButton()
@@ -342,7 +342,11 @@ frame:SetScript("OnEvent", function(self, event, arg)
         C_Timer.After(3, function()
             if not ns.db.welcomed then
                 ns.db.welcomed = true
-                Print(ns.StatusText() .. ". Type /bft to begin: say what you like to do, and the right ones are on.")
+                if ns.QuickOffered() then
+                    Print(ns.StatusText() .. ". Type /bft to begin: say what you like to do, and the right ones are on.")
+                else
+                    Print(ns.StatusText() .. ". Type /bft to see what each one does.")
+                end
             end
             ns.Try("TellOld", TellOld)
             ns.Try("CheckSwitched", ns.CheckSwitched)

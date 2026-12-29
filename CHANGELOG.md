@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.11.2
+
+- **Quick start with only some of the addons installed:** it says which ones aren't there and where to get them. A choice that has none of its addons can't be ticked, so nothing looks switched on that isn't.
+- With none of the other addons installed, the Toolkit no longer asks what to turn on.
+
 ## 0.11.1
 
 - **Quick start is simpler:** one button, Save changes. The ticks show how your addons are set now, so to change your mind, tick it again and save. The separate undo button is gone.
