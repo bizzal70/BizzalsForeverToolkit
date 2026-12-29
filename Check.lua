@@ -435,7 +435,7 @@ local function Create()
     card.main = UI.Button(card, 190, 36, "", function()
         if cardMode == "steps" then ns.StartCheck(cardTest)
         elseif cardMode == "ask" then ns.AnswerCheck(cardTest, true, cardBlocked); ShowList()
-        else ReloadUI() end
+        else card:Hide(); ns.AskReload() end
     end)
     card.main.label:SetTextColor(1, 0.85, 0.3)
     card.main:SetPoint("BOTTOMLEFT", PAD, PAD)

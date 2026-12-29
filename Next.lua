@@ -190,6 +190,11 @@ function ns.NextSteps()
             why = "There may be spells to learn. After one visit this page remembers what they teach and tells you when." })
     end
 
+    if ns.QuickOffered() then
+        Add({ id = "quick", text = "Say what you like to do", why = "The quick start turns on the addons for it, and turns off the rest.",
+            button = "Quick start", quick = true })
+    end
+
     local full = bags.slots > 0 and bags.free <= FEW_SLOTS
     if full or bags.greys >= MANY_GREYS then
         local greys = bags.greys > 0 and ("%s to sell at any vendor."):format(Count(bags.greys, "grey item"))
@@ -249,7 +254,10 @@ local tried           -- the armor being put on
 
 local function Do(step)
     if not step then return end
-    if step.open then
+    if step.quick then
+        page:Hide()
+        ns.ToggleQuick(true)
+    elseif step.open then
         if ns.Open(step.open) then page:Hide()
         else note = ns.Title(step.open) .. " didn't open."; ns.RefreshNext() end
     elseif step.wear then

@@ -279,7 +279,13 @@ SLASH_BIZZALSFOREVERTOOLKIT2 = "/forevertoolkit"
 SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
     local command, rest = (message or ""):lower():match("^%s*(%S*)%s*(.-)%s*$")
     if command == "" then
-        ns.ToggleWindow()
+        -- Just installed: what you like to do comes first, once.
+        if ns.QuickOffered() and not ns.db.quick.shown then
+            ns.db.quick.shown = true
+            ns.ToggleQuick(true)
+        else
+            ns.ToggleWindow()
+        end
     elseif command == "check" then
         Print(ns.StatusText() .. ".")
         local old = ns.OldLinks()
@@ -290,6 +296,8 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
         Print("Minimap button " .. (ns.db.minimapButton and "shown." or "hidden. /bft button brings it back."))
     elseif command == "debug" then
         if rest == "" then Print("/bft debug <addon name>, for example /bft debug ZoomPad") else ns.Debug(rest) end
+    elseif command == "start" or command == "quick" then
+        ns.ToggleQuick()
     elseif command == "next" then
         ns.ToggleNext()
     elseif command == "pad" or command == "controller" then
@@ -299,6 +307,7 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
     else
         Print("/bft - the window: your addons, what each adds to the others, on and off")
         Print("/bft next - What should I do next? What is waiting for this character")
+        Print("/bft start - Quick start: say what you like to do, and the right addons are on")
         Print("/bft check - which are on, and any that need updating")
         Print("/bft pad - Controller check: do your buttons keep working?")
         Print("/bft button - show or hide the minimap button")
@@ -320,8 +329,10 @@ frame:RegisterEvent("PLAYER_LOGIN")
 frame:SetScript("OnEvent", function(self, event, arg)
     if event == "ADDON_LOADED" then
         if arg ~= addonName then return end
+        local fresh = type(BizzalsForeverToolkitDB) ~= "table"
         BizzalsForeverToolkitDB = type(BizzalsForeverToolkitDB) == "table" and BizzalsForeverToolkitDB or {}
         ns.db = BizzalsForeverToolkitDB
+        if fresh then ns.db.fresh = true end      -- the quick start is offered
         for key, value in pairs(DEFAULTS) do
             if ns.db[key] == nil then ns.db[key] = value end
         end
@@ -331,10 +342,11 @@ frame:SetScript("OnEvent", function(self, event, arg)
         C_Timer.After(3, function()
             if not ns.db.welcomed then
                 ns.db.welcomed = true
-                Print(ns.StatusText() .. ". Type /bft to see them all and what each adds to the others.")
+                Print(ns.StatusText() .. ". Type /bft to begin: say what you like to do, and the right ones are on.")
             end
             ns.Try("TellOld", TellOld)
             ns.Try("CheckSwitched", ns.CheckSwitched)
+            ns.Try("TellQuick", ns.TellQuick)
         end)
     end
 end)

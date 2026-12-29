@@ -2,7 +2,7 @@
 ## Title: Bizzal's Forever Toolkit
 ## Notes: All of Bizzal's Forever addons in one install: see which you have, what each adds to the others, switch them on and off, and get told when one needs updating for another to work. Type /bft.
 ## Author: bizzal70
-## Version: 0.10.0
+## Version: 0.11.0
 ## SavedVariables: BizzalsForeverToolkitDB
 ## SavedVariablesPerCharacter: BizzalsForeverToolkitCharDB
 ## OptionalDeps: AltGlance, AuctionMate, BagMate, ChatMate, CooldownMate, FlightDataRecorder, GamepadMacros, GatherLog, JunkMate, MacroKit, MailMate, MouseTip, RangeShade, SecondOpinion, SessionRecap, SwiftQuest, TalentMate, ZoomPad
@@ -16,8 +16,10 @@ PadHints.lua
 DPad.lua
 Core.lua
 Window.lua
+Reload.lua
 Check.lua
 Trainer.lua
 Next.lua
+Quick.lua
 Options.lua
 MinimapButton.lua

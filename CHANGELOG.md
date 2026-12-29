@@ -1,5 +1,13 @@
 # Bizzal's Forever Toolkit
 
+## 0.11.0
+
+- **New: Quick start.** Say what you like to do (questing, dungeons, gathering, crafting and the auction house, several characters, playing with a controller), and the addons for it are on and the rest are off. Everything starts ticked: untick what you don't do.
+- **No surprises.** The page names what will be turned on and off before you press anything, and one press undoes your last quick start.
+- **For new players:** if you have just installed the Toolkit, the first /bft opens it. If you had it already, nothing changes: find it under Quick start in the window, or type /bft start.
+- **Reloading from the Toolkit works with a controller.** The game could refuse it ("Interface action failed because of an AddOn"). Turning addons on or off now ends with a small card, One reload to finish, whose button is the game's own /reload: press A or Y.
+- New files: needs a full restart of the game (not just /reload).
+
 ## 0.10.0
 
 - **New: "What should I do next?"** One short list of what is waiting for the character you're on, what matters most first: gear to repair, talent points to spend, better armor in your bags, spells to learn from your trainer, bags nearly full, mail to collect. A line below says what was checked and is fine.

@@ -63,6 +63,7 @@ end
 
 local ns = LoadAddon(ADDON_DIR, "BizzalsForeverToolkit")
 Fire("ADDON_LOADED", "BizzalsForeverToolkit"); Fire("PLAYER_LOGIN")
+assert(ns.db.fresh); ns.db.fresh = nil   -- (a new install is tried in test_quick.lua)
 local function Said(from) return table.concat(PRINTED, " | ", from + 1) end
 
 -- Versions.
@@ -176,7 +177,9 @@ check(not footer.reload:IsShown(), "no reload button until something is switched
 detail.toggle.__scripts.OnClick(detail.toggle)
 check(Tile("JunkMate").state:GetText() == "Off after reload" and footer.reload:IsShown() and detail.toggle.label:GetText() == "Turn on", "switching shows Off after reload and a reload button")
 footer.reload.__scripts.OnClick(footer.reload)
-check(RELOADED, "which reloads")
+check(not RELOADED and ns.ReloadCard():IsShown() and not window:IsShown(), "which opens the reload card, and never reloads by itself")
+ns.ReloadCard():Hide()
+ns.ToggleWindow()
 -- With a controller: A goes to the addon's buttons, B back to its tile.
 do
     local was, on = SmartNavigation, InputUtil
@@ -510,3 +513,6 @@ end
 
 -- What should I do next?
 assert(loadfile(ADDON_DIR .. "/tests/test_next.lua"))(ns)
+
+-- Quick start
+assert(loadfile(ADDON_DIR .. "/tests/test_quick.lua"))(ns)

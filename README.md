@@ -31,6 +31,16 @@ One short list of what is waiting for the character you're on, what matters most
 
 Only what is waiting is listed. Below it, a line says what was checked and is fine.
 
+## Quick start
+
+Eighteen addons is a lot when you're new. The quick start asks what you like to do and turns on the addons for it: questing and leveling, dungeons and hard fights, gathering, crafting and the auction house, several characters, playing with a controller. Everything starts ticked; untick what you don't do.
+
+- It names what will go on and off first. Nothing happens until you press **Save**, then **Reload now**.
+- **Undo my last quick start** puts everything back as it was.
+- BagMate, JunkMate, MailMate, TalentMate, MouseTip and ChatMate are always on, as they help everyone. You can still turn any addon off yourself in the window.
+
+It opens by itself the first time a new player types `/bft`. Later: **Quick start** at the bottom of the window, or `/bft start`.
+
 ## Controller check
 
 Playing with a controller? Press **Controller check** in the window, or type `/bft pad`, to find out whether your buttons keep working with the addons you have on.
@@ -54,6 +64,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 |---|---|
 | `/bft` | Open or close the window |
 | `/bft next` | What should I do next? |
+| `/bft start` | Quick start: say what you like to do |
 | `/bft check` | Which addons are on, and any that need updating |
 | `/bft pad` | Controller check: do your buttons keep working? |
 | `/bft button` | Show or hide the minimap button |
