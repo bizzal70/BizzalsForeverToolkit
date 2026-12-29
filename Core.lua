@@ -74,8 +74,8 @@ local ADDON_API = C_AddOns or {}
 -- it switched off, 2026-11-30), so both are read and set.
 -- Forever characters have a first and a last name (UnitName gives them as
 -- name and realm), and which form the addon list keys a character by is
--- unknown, so every form is tried: "Shannbizz", "Shannbizz Wolfbane",
--- "Shannbizz-Wolfbane".
+-- unknown, so every form is tried: "Elowen", "Elowen Stonefield",
+-- "Elowen-Stonefield".
 local function MyNames()
     local ok, first, last = pcall(UnitName, "player")
     if not ok or type(first) ~= "string" or first == "" then return {} end

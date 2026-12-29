@@ -41,7 +41,7 @@ C_AddOns = {
 }
 ReloadUI = function() RELOADED = true end
 PER_CHARACTER = {}
-UnitName = function(unit) if unit == "player" then return "Shannbizz", "Wolfbane" end end
+UnitName = function(unit) if unit == "player" then return "Elowen", "Stonefield" end end
 OPENED = {}
 for _, name in ipairs({ "AltGlance", "JunkMate", "SwiftQuest", "ChatMate" }) do
     _G[name .. "_OnAddonCompartmentClick"] = function() OPENED[#OPENED + 1] = name end
@@ -230,15 +230,15 @@ end
 -- character's own setting on too, and the window says so truthfully.
 do
     INSTALLED.ZoomPad = { "0.5.1", false, true }
-    PER_CHARACTER["ZoomPad|Shannbizz"] = false
+    PER_CHARACTER["ZoomPad|Elowen"] = false
     local state, _, willBe = ns.State("ZoomPad")
     check(state == "off" and willBe == false, "off for this character, even though it's on for all: no 'on after reload' promise")
     ns.SetEnabled("ZoomPad", true)
     state, _, willBe = ns.State("ZoomPad")
-    check(willBe == true and PER_CHARACTER["ZoomPad|Shannbizz"] == true and INSTALLED.ZoomPad[3] == true,
+    check(willBe == true and PER_CHARACTER["ZoomPad|Elowen"] == true and INSTALLED.ZoomPad[3] == true,
         "Turn on switches it on for all and for this character")
     ns.SetEnabled("ZoomPad", false)
-    check(PER_CHARACTER["ZoomPad|Shannbizz"] == false and INSTALLED.ZoomPad[3] == false, "and Turn off both off")
+    check(PER_CHARACTER["ZoomPad|Elowen"] == false and INSTALLED.ZoomPad[3] == false, "and Turn off both off")
 end
 
 -- The switch is saved, as the game's AddOns list does on Okay, and every
@@ -248,7 +248,7 @@ do
     INSTALLED.ZoomPad = { "0.5.1", false, false }
     ns.SetEnabled("ZoomPad", true)
     check(SAVED_ADDONS == 1, "switching saves the game's addon settings")
-    check(PER_CHARACTER["ZoomPad|Shannbizz"] and PER_CHARACTER["ZoomPad|Shannbizz Wolfbane"] and PER_CHARACTER["ZoomPad|Shannbizz-Wolfbane"],
+    check(PER_CHARACTER["ZoomPad|Elowen"] and PER_CHARACTER["ZoomPad|Elowen Stonefield"] and PER_CHARACTER["ZoomPad|Elowen-Stonefield"],
         "for every form of this character's name")
     local _, _, willBe = ns.State("ZoomPad")
     check(willBe == true and ns.db.switched.ZoomPad == true, "it will be on after the reload, and that's remembered")
@@ -269,7 +269,7 @@ do
     before2 = #PRINTED
     SlashCmdList.BIZZALSFOREVERTOOLKIT("debug zoompad")
     said2 = table.concat(PRINTED, " | ", before2 + 1)
-    check(said2:find("ZoomPad: GetAddOnInfo", 1, true) and said2:find("Shannbizz Wolfbane = ", 1, true), "/bft debug shows what the game reports: " .. said2)
+    check(said2:find("ZoomPad: GetAddOnInfo", 1, true) and said2:find("Elowen Stonefield = ", 1, true), "/bft debug shows what the game reports: " .. said2)
 end
 
 
@@ -439,7 +439,7 @@ do
     -- The report.
     local report = ns.ErrorText()
     check(report:find("GatherLog 0.27.1: UseAction() (controller)", 1, true) and report:find("GatherLog's Show on map: Didn't all work", 1, true), "the bug report has the notes and the results")
-    check(not report:find("Shannbizz", 1, true), "and no character's name")
+    check(not report:find("Elowen", 1, true), "and no character's name")
 
     -- Talents open at level 10: before that the test waits.
     do
