@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.11.1
+
+- **Quick start is simpler:** one button, Save changes. The ticks show how your addons are set now, so to change your mind, tick it again and save. The separate undo button is gone.
+- Addons you switched on or off yourself in the window show in the ticks too.
+
 ## 0.11.0
 
 - **New: Quick start.** Say what you like to do (questing, dungeons, gathering, crafting and the auction house, several characters, playing with a controller), and the addons for it are on and the rest are off. Everything starts ticked: untick what you don't do.

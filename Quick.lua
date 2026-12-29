@@ -3,8 +3,8 @@ local addonName, ns = ...
 -- Quick start (/bft start, or the button in the Toolkit's window): say what
 -- you like to do, and the addons for it are on and the rest off. Everything
 -- is ticked to begin with, so pressing on without a thought changes nothing
--- for the worse. The page says beforehand what goes on and off; nothing
--- happens until you press the button, and one press puts it all back.
+-- for the worse. After that the ticks show how it is now: change them and
+-- save, as often as you like. The page says beforehand what goes on and off.
 
 local WIDTH, PAD, ROW = 700, 14, 48
 
@@ -12,12 +12,12 @@ local WIDTH, PAD, ROW = 700, 14, 48
 local ALWAYS = { "BagMate", "JunkMate", "MailMate", "TalentMate", "MouseTip", "ChatMate" }
 
 local PICKS = {
-    { id = "quests", text = "Questing and leveling", what = "Quests taken and handed in, macros for your class, flight times", addons = { "SwiftQuest", "MacroKit", "FlightDataRecorder", "SessionRecap" } },
-    { id = "fights", text = "Dungeons and hard fights", what = "Macros, your cooldowns, out of range warnings, what to fix next", addons = { "MacroKit", "CooldownMate", "RangeShade", "SecondOpinion" } },
-    { id = "gather", text = "Gathering: ore, herbs, fish", what = "Remembers where you found things, and routes you to them", addons = { "GatherLog" } },
-    { id = "trade", text = "Crafting and the auction house", what = "Prices, profit, upgrades to buy, and a profession planner", addons = { "AuctionMate", "AltGlance" } },
-    { id = "alts", text = "Playing several characters", what = "Their gold, bags, professions and cooldowns in one list", addons = { "AltGlance" } },
-    { id = "pad", text = "Playing with a controller", what = "Macros for food, potions and your hearth, and zoom buttons", addons = { "GamepadMacros", "ZoomPad" } },
+    { id = "quests", main = "SwiftQuest", text = "Questing and leveling", what = "Quests taken and handed in, macros for your class, flight times", addons = { "SwiftQuest", "MacroKit", "FlightDataRecorder", "SessionRecap" } },
+    { id = "fights", main = "SecondOpinion", text = "Dungeons and hard fights", what = "Macros, your cooldowns, out of range warnings, what to fix next", addons = { "MacroKit", "CooldownMate", "RangeShade", "SecondOpinion" } },
+    { id = "gather", main = "GatherLog", text = "Gathering: ore, herbs, fish", what = "Remembers where you found things, and routes you to them", addons = { "GatherLog" } },
+    { id = "trade", main = "AuctionMate", text = "Crafting and the auction house", what = "Prices, profit, upgrades to buy, and a profession planner", addons = { "AuctionMate", "AltGlance" } },
+    { id = "alts", main = "AltGlance", text = "Playing several characters", what = "Their gold, bags, professions and cooldowns in one list", addons = { "AltGlance" } },
+    { id = "pad", main = "GamepadMacros", text = "Playing with a controller", what = "Macros for food, potions and your hearth, and zoom buttons", addons = { "GamepadMacros", "ZoomPad" } },
 }
 ns.QUICK_PICKS, ns.QUICK_ALWAYS = PICKS, ALWAYS
 
@@ -70,16 +70,6 @@ local function Apply(want)
     for _, name in ipairs(off) do ns.SetEnabled(name, false) end
 end
 
--- How it is now, to go back to.
-local function Now()
-    local now = {}
-    for _, entry in ipairs(ns.ADDONS) do
-        local state, _, willBe = ns.State(entry.name)
-        if state ~= "missing" then now[entry.name] = willBe and true or false end
-    end
-    return now
-end
-
 local function Finish(what)
     page:Hide()
     if ns.ReloadNeeded() then
@@ -96,22 +86,10 @@ local function Use()
     saved.picks = {}
     for _, pick in ipairs(PICKS) do saved.picks[pick.id] = ticked[pick.id] and true or false end
     if #on + #off > 0 then
-        saved.before = Now()
         Apply(want)
     end
-    saved.done = true
+    saved.done, saved.before = true, nil
     Finish("Your choices are saved.")
-end
-
-local function Undo()
-    local before = Saved().before
-    if type(before) ~= "table" then return end
-    -- One installed since then stays as it is.
-    local want = Now()
-    for name, on in pairs(before) do want[name] = on end
-    Saved().before, Saved().picks = nil, nil
-    Apply(want)
-    Finish("Your addons are as they were before.")
 end
 
 -- Offered by itself only to someone who has just installed the Toolkit.
@@ -138,7 +116,7 @@ local function Create()
     page.lead = UI.Label(page, "GameFontHighlight")
     page.lead:SetPoint("TOPLEFT", PAD, -42)
     page.lead:SetTextColor(0.85, 0.83, 0.78)
-    page.lead:SetText("Untick what you don't do, and the addons for it are turned off.")
+    page.lead:SetText("Tick what you do, untick what you don't, then save. The right addons go on and off.")
 
     for index, pick in ipairs(PICKS) do
         local row = UI.Button(page, WIDTH - PAD * 2, ROW - 4, "", function()
@@ -174,12 +152,10 @@ local function Create()
     page.result:SetWordWrap(true)
     if page.result.SetSpacing then page.result:SetSpacing(4) end
 
-    page.use = UI.Button(page, 230, 34, "", Use)
+    page.use = UI.Button(page, 230, 34, "Save changes", Use)
     page.use.label:SetTextColor(1, 0.85, 0.3)
     page.use:SetPoint("BOTTOMLEFT", PAD, PAD)
     if ns.DPad then ns.DPad.Go(page.use) end
-    page.undo = UI.Button(page, 230, 34, "Undo my last quick start", Undo)
-    page.undo:SetPoint("LEFT", page.use, "RIGHT", 8, 0)
     local close = UI.Button(page, 30, 30, "x", function() page:Hide() end)   -- made last: the cursor starts on the first row
     close:SetPoint("TOPRIGHT", -8, -8)
 
@@ -195,23 +171,39 @@ function ns.RefreshQuick()
     local lines = { "Always on: " .. Names(ALWAYS) .. "." }
     if #off > 0 then lines[#lines + 1] = "|cffffd100Turns off:|r " .. Names(off) .. "." end
     if #on > 0 then lines[#lines + 1] = "|cff73d973Turns on:|r " .. Names(on) .. "." end
-    if #on + #off == 0 then lines[#lines + 1] = "Everything is already set up this way."
+    if #on + #off == 0 then lines[#lines + 1] = "It is set up this way now."
     else lines[#lines + 1] = "For all your characters. You can change it any time." end
     page.result:SetText(table.concat(lines, "\n"))
-    page.use.label:SetText((#on + #off > 0 or ns.ReloadNeeded()) and "Save" or "Done")
-    page.undo:SetShown(type(Saved().before) == "table")
+end
+
+-- The ticks show how it is now: as you saved them, unless you have switched
+-- addons yourself since; then by what is on. Just installed: everything,
+-- and the controller if you hold one.
+local function ReadTicks()
+    local picks = Saved().picks
+    if type(picks) == "table" then
+        for _, pick in ipairs(PICKS) do ticked[pick.id] = picks[pick.id] ~= false end
+        local on, off = ns.QuickChanges(Wanted())
+        if #on + #off == 0 then return end
+    end
+    for _, pick in ipairs(PICKS) do
+        local state, _, willBe = ns.State(pick.main)
+        if ns.QuickOffered() then ticked[pick.id] = pick.id ~= "pad" or PadUI()
+        elseif state ~= "missing" then ticked[pick.id] = willBe and true or false
+        else
+            ticked[pick.id] = false
+            for _, name in ipairs(pick.addons) do
+                local other, _, on = ns.State(name)
+                if other ~= "missing" and on then ticked[pick.id] = true end
+            end
+        end
+    end
 end
 
 function ns.ToggleQuick(keep)
     if not page then Create() end
     if page:IsShown() and not keep then page:Hide() return end
-    -- As you ticked them last time; the first time everything, and the
-    -- controller if you hold one.
-    local picks = Saved().picks
-    for _, pick in ipairs(PICKS) do
-        if type(picks) == "table" and picks[pick.id] ~= nil then ticked[pick.id] = picks[pick.id]
-        else ticked[pick.id] = pick.id ~= "pad" or PadUI() end
-    end
+    ReadTicks()
     page:Show()
     ns.RefreshQuick()
     ns.FitWindow(page, WIDTH)

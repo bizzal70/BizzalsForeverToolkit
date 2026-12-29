@@ -26,11 +26,11 @@ InputUtil = { IsGamepadUIEnabled = function() return true end }
 ns.ToggleQuick(true)
 local page, rows = ns.QuickPage()
 local function Click(id) for _, row in ipairs(rows) do if row.pick.id == id then row.__scripts.OnClick(row) end end end
-check(page:IsShown() and page.result:GetText():find("already set up this way", 1, true) and page.use.label:GetText() == "Done" and not page.undo:IsShown(),
+check(page:IsShown() and page.result:GetText():find("set up this way now", 1, true) and page.use.label:GetText() == "Save changes",
     "everything ticked with everything on: nothing to change")
 RELOADED = false
 page.use.__scripts.OnClick(page.use)
-check(not RELOADED and not page:IsShown() and ns.NextPage():IsShown(), "Done needs no reload, and goes on to what to do next")
+check(not RELOADED and not page:IsShown() and ns.NextPage():IsShown(), "saving no change needs no reload, and goes on to what to do next")
 ns.NextPage():Hide()
 
 ns.db.quick = nil
@@ -54,14 +54,21 @@ local before = #PRINTED
 ns.TellQuick(); ns.TellQuick()
 check(#PRINTED == before + 1 and PRINTED[#PRINTED]:find("15 of 18 addons on, 3 off", 1, true), "after the reload chat says so, once: " .. PRINTED[#PRINTED])
 ns.ToggleQuick(true)
-check(not rows[3].tick:IsShown() and page.undo:IsShown(), "it remembers the choice, and can undo it")
+check(not rows[3].tick:IsShown() and not rows[4].tick:IsShown() and rows[1].tick:IsShown(), "the ticks show how it is now")
 RELOADED = false
-INSTALLED.ZoomPad = nil
-page.undo.__scripts.OnClick(page.undo)
-check(ns.ReloadCard():IsShown() and not RELOADED and ns.ReloadCard().text:GetText():find("as they were before", 1, true) and INSTALLED.GatherLog[3] and INSTALLED.AltGlance[3] and not INSTALLED.ZoomPad, "Undo turns them back on, and an addon gone since is no trouble")
+Click("gather")
+check(page.result:GetText():find("Turns on:|r GatherLog.", 1, true), "ticking it again says what comes back")
+page.use.__scripts.OnClick(page.use)
+check(ns.ReloadCard():IsShown() and not RELOADED and INSTALLED.GatherLog[3] and not INSTALLED.AuctionMate[3], "and Save changes brings back just that")
 Reloaded()
+-- Switched by hand in the window since: the ticks follow.
+ns.SetEnabled("AuctionMate", true); ns.SetEnabled("AltGlance", true); Reloaded()
 ns.ToggleQuick(true)
-check(not page.undo:IsShown() and rows[3].tick:IsShown(), "and then there is nothing left to undo")
+check(rows[4].tick:IsShown() and rows[5].tick:IsShown() and page.result:GetText():find("set up this way now", 1, true), "addons switched by hand show in the ticks")
+page:Hide()
+INSTALLED.ZoomPad = nil
+ns.ToggleQuick(true)
+check(page:IsShown(), "an addon gone since is no trouble")
 page:Hide()
 
 -- The reload card: the game's own button, Y bound to it, and never in a fight.
@@ -91,10 +98,11 @@ end
 
 -- Without a controller its row starts unticked.
 InputUtil = nil
-ns.db.quick = nil
+ns.db.quick, ns.db.fresh = nil, true
 ns.ToggleQuick(true)
 check(not rows[6].tick:IsShown() and page.result:GetText():find("GamepadMacros", 1, true), "no controller in hand: that one starts unticked")
 page:Hide()
+ns.db.fresh = nil
 
 -- A new install: /bft opens it the first time, and the next page offers it.
 Fresh()

@@ -35,8 +35,8 @@ Only what is waiting is listed. Below it, a line says what was checked and is fi
 
 Eighteen addons is a lot when you're new. The quick start asks what you like to do and turns on the addons for it: questing and leveling, dungeons and hard fights, gathering, crafting and the auction house, several characters, playing with a controller. Everything starts ticked; untick what you don't do.
 
-- It names what will go on and off first. Nothing happens until you press **Save**, then **Reload now**.
-- **Undo my last quick start** puts everything back as it was.
+- It names what will go on and off first. Nothing happens until you press **Save changes**, then **Reload now**.
+- The ticks show how it is now. Changed your mind? Tick it again and save.
 - BagMate, JunkMate, MailMate, TalentMate, MouseTip and ChatMate are always on, as they help everyone. You can still turn any addon off yourself in the window.
 
 It opens by itself the first time a new player types `/bft`. Later: **Quick start** at the bottom of the window, or `/bft start`.
