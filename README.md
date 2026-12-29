@@ -6,15 +6,30 @@ Install the Toolkit with the CurseForge app and it installs all eighteen addons 
 
 ## The window (/bft)
 
-Every addon, with:
+Every addon as a tile, in three columns by what it helps with: **Fighting**, **Bags, gold and characters**, and **Out in the world**. A tile only speaks up when something is off, missing or needs an update.
 
-- its version, and whether it's **on**, **off** or **not installed**;
+Choose a tile and the box below explains it:
+
+- its version and what it does;
+- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating;
 - **Open**, for that addon's own window;
-- **Turn on / Turn off**, which takes effect when you reload (a **Reload to apply** button appears);
-- a line saying what it does;
-- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank", or AuctionMate's "+ With SecondOpinion: an Upgrades tab of the gear your AI's plan wants, its picks first". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating.
+- **Turn on / Turn off**, which takes effect when you reload (a **Reload to apply** button appears).
+
+With a controller, moving onto a tile explains it, A goes to its buttons, and B comes back to the tile.
 
 Other ways to open it: the Toolkit's page in the game's **Options > AddOns** has an **Open the Toolkit's window** button, and you can set a key for **Open Bizzal's Forever Toolkit** in Key Bindings (under AddOns). The window opens where you last dragged it.
+
+## What should I do next?
+
+One short list of what is waiting for the character you're on, what matters most first. Press **What should I do next?** at the top of the window (Y on a controller), type `/bft next`, or set a key for it.
+
+- **With the Toolkit alone:** gear to repair, talent points to spend, spells to learn from your class trainer, bags nearly full or five or more grey items to sell, and mail to collect.
+- **With SwiftQuest:** better gear in your bags. Armor that's bound to you goes on with one press of **Put it on**; rings, trinkets, weapons and gear that isn't bound yet are left for you to put on.
+- **With TalentMate:** which talent comes next. **With SecondOpinion:** the next step of your plan. **With AuctionMate:** gear you bought for another character and still have to mail. **With AltGlance:** profession cooldowns that are ready.
+
+**Spells to learn** come from your trainer's own list: talk to your class trainer once, and the page remembers what they teach that character. From then on it says when you reach the level for something, and what it costs.
+
+Only what is waiting is listed. Below it, a line says what was checked and is fine.
 
 ## Controller check
 
@@ -38,6 +53,7 @@ Some features need a recent enough version of another addon. If one is too old, 
 | Command | What it does |
 |---|---|
 | `/bft` | Open or close the window |
+| `/bft next` | What should I do next? |
 | `/bft check` | Which addons are on, and any that need updating |
 | `/bft pad` | Controller check: do your buttons keep working? |
 | `/bft button` | Show or hide the minimap button |

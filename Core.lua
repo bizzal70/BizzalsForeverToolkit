@@ -9,26 +9,29 @@ local addonName, ns = ...
 
 ns.TITLE = "Bizzal's Forever Toolkit"
 
+-- What the columns of the window are called (group in the list below).
+ns.GROUPS = { "Fighting", "Bags, gold and characters", "Out in the world" }
+
 -- The addons, in the order the window lists them.
 ns.ADDONS = {
-    { name = "AltGlance", what = "All your characters at a glance, a profession planner, and materials mailed to your bank alt." },
-    { name = "AuctionMate", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants." },
-    { name = "BagMate", what = "A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps." },
-    { name = "ChatMate", title = "ChatMate Forever", what = "Copy chat as text, clickable web links, shorter channel names, timestamps, and chat kept after a reload." },
-    { name = "CooldownMate", what = "Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it." },
-    { name = "FlightDataRecorder", title = "FDR", what = "Times every flight and counts your next one down to landing." },
-    { name = "GamepadMacros", what = "Controller macros: heal yourself, quest item, eat and drink, potion, hearth and more; greyed out while your bags have nothing for them." },
-    { name = "GatherLog", what = "Records where you find ore, herbs, fish, chests and rares, and routes you to the best spots." },
-    { name = "JunkMate", what = "Sells junk, repairs, makes room in your bags, tidies the bank, prices on tooltips." },
-    { name = "MacroKit", what = "Ready-made macros for your class and spec, kept up to date as you level, with a Wand button for priests, mages and warlocks. Buttons with nothing to cast are greyed out. Paladins: a seal check says whether Seal of the Crusader was judged each fight, and why not." },
-    { name = "MailMate", title = "MailMate Forever", what = "A clean mail window: take everything in a press, and send to your own characters in a press." },
-    { name = "MouseTip", what = "Tooltips at the mouse, or in the corner when you use a controller." },
-    { name = "RangeShade", what = "Action buttons go red when your target is out of range, and flash when an ability is ready again." },
-    { name = "SecondOpinion", what = "Records your fights, shows what to fix first with the evidence, and writes a report your own AI can coach you from." },
-    { name = "SessionRecap", what = "A running tally of your session: time, gold, experience, quests, loot." },
-    { name = "SwiftQuest", what = "Accepts and hands in quests, and points out which reward is an upgrade." },
-    { name = "TalentMate", what = "Picks a talent build for your class and tree, and says which talent to take with each new point, and why." },
-    { name = "ZoomPad", what = "Big + and - buttons on screen to zoom the camera." },
+    { name = "AltGlance", group = 2, short = "All your characters at a glance", what = "All your characters at a glance, a profession planner, and materials mailed to your bank alt." },
+    { name = "AuctionMate", group = 2, short = "The auction house made easy", what = "Prices what you sell at the auction house, crafting profit, shopping lists, undercut warnings, and the gear your SecondOpinion plan wants." },
+    { name = "BagMate", group = 2, short = "A clean bank and bags", what = "A clean bank window and clean bags: move things in a press, put materials in all at once, and see what each of your characters keeps." },
+    { name = "ChatMate", group = 3, short = "Copy chat, click links", title = "ChatMate Forever", what = "Copy chat as text, clickable web links, shorter channel names, timestamps, and chat kept after a reload." },
+    { name = "CooldownMate", group = 1, short = "Cooldowns and missing buffs", what = "Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it." },
+    { name = "FlightDataRecorder", group = 3, short = "Times your flights", title = "FDR", what = "Times every flight and counts your next one down to landing." },
+    { name = "GamepadMacros", group = 1, short = "Macros for a controller", what = "Controller macros: heal yourself, quest item, eat and drink, potion, hearth and more; greyed out while your bags have nothing for them." },
+    { name = "GatherLog", group = 3, short = "Ore, herbs, fish and rares", what = "Records where you find ore, herbs, fish, chests and rares, and routes you to the best spots." },
+    { name = "JunkMate", group = 2, short = "Sells junk, repairs, makes room", what = "Sells junk, repairs, makes room in your bags, tidies the bank, prices on tooltips." },
+    { name = "MacroKit", group = 1, short = "Macros for your class", what = "Ready-made macros for your class and spec, kept up to date as you level, with a Wand button for priests, mages and warlocks. Buttons with nothing to cast are greyed out. Paladins: a seal check says whether Seal of the Crusader was judged each fight, and why not." },
+    { name = "MailMate", group = 2, short = "A clean mailbox", title = "MailMate Forever", what = "A clean mail window: take everything in a press, and send to your own characters in a press." },
+    { name = "MouseTip", group = 3, short = "Tooltips where you want them", what = "Tooltips at the mouse, or in the corner when you use a controller." },
+    { name = "RangeShade", group = 1, short = "Red buttons when out of range", what = "Action buttons go red when your target is out of range, and flash when an ability is ready again." },
+    { name = "SecondOpinion", group = 1, short = "What to fix in your fights", what = "Records your fights, shows what to fix first with the evidence, and writes a report your own AI can coach you from." },
+    { name = "SessionRecap", group = 2, short = "Your gold and experience so far", what = "A running tally of your session: time, gold, experience, quests, loot." },
+    { name = "SwiftQuest", group = 3, short = "Quests taken and handed in", what = "Accepts and hands in quests, and points out which reward is an upgrade." },
+    { name = "TalentMate", group = 1, short = "Which talent to take next", what = "Picks a talent build for your class and tree, and says which talent to take with each new point, and why." },
+    { name = "ZoomPad", group = 3, short = "Zoom buttons on screen", what = "Big + and - buttons on screen to zoom the camera." },
 }
 
 -- What one addon adds when another is there too. min: the oldest version
@@ -287,12 +290,15 @@ SlashCmdList.BIZZALSFOREVERTOOLKIT = function(message)
         Print("Minimap button " .. (ns.db.minimapButton and "shown." or "hidden. /bft button brings it back."))
     elseif command == "debug" then
         if rest == "" then Print("/bft debug <addon name>, for example /bft debug ZoomPad") else ns.Debug(rest) end
+    elseif command == "next" then
+        ns.ToggleNext()
     elseif command == "pad" or command == "controller" then
         ns.OpenCheck()
     elseif command == "errors" then
         ns.ErrorCommand(rest)
     else
         Print("/bft - the window: your addons, what each adds to the others, on and off")
+        Print("/bft next - What should I do next? What is waiting for this character")
         Print("/bft check - which are on, and any that need updating")
         Print("/bft pad - Controller check: do your buttons keep working?")
         Print("/bft button - show or hide the minimap button")
@@ -302,6 +308,7 @@ end
 
 BINDING_HEADER_BIZZALSFOREVERTOOLKIT = "Bizzal's Forever Toolkit"
 BINDING_NAME_BIZZALSFOREVERTOOLKIT_OPEN = "Open Bizzal's Forever Toolkit"
+BINDING_NAME_BIZZALSFOREVERTOOLKIT_NEXT = "What should I do next?"
 
 function BizzalsForeverToolkit_OnAddonCompartmentClick()
     ns.ToggleWindow()

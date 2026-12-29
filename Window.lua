@@ -1,17 +1,22 @@
 local addonName, ns = ...
 
--- The window: every addon in two columns. Each shows its version, whether
--- it's on, an Open button for its own window, an On/Off switch, a line
--- saying what it does, and a line for each thing it adds when another of
--- the addons is there too (green when working, grey when the other is
--- missing or off, orange when the other needs updating).
+-- The window: every addon as a tile, in three columns by what it helps with.
+-- A tile has only its name and a few words; what is off, missing or too old
+-- says so. The one you are on is explained below, in full: what it does,
+-- what it adds with the others, and its Open and Turn off buttons. The box
+-- below keeps one height, so nothing jumps while you move.
+--
+-- With a controller, moving onto a tile explains it, A goes to its buttons,
+-- and B comes back to the tile.
 
-local WIDTH, PAD, GAP = 880, 14, 12
-local COLUMN = (WIDTH - PAD * 2 - GAP) / 2
-local ROW = 46
+local WIDTH, PAD, GAP = 880, 14, 10
+local COLUMN = (WIDTH - PAD * 2 - GAP * 2) / 3
+local TILE, HEAD, TOP = 46, 24, 50
+local BUTTONS = 170                     -- the column of buttons in the box
 local ACCENT_R, ACCENT_G, ACCENT_B = 0.85, 0.63, 0.40
 
-local window, blocks, footer
+local window, tiles, detail, footer
+local chosen                            -- the name of the addon explained
 
 local function Fill(frame, r, g, b, a, layer)
     local texture = frame:CreateTexture(nil, layer or "BACKGROUND")
@@ -57,12 +62,6 @@ end
 
 ns.UI = { Fill = Fill, Label = Label, Button = Button, Border = Border }   -- for Check.lua
 
-local STATE_WORDS = {
-    on = { "On", 0.40, 0.90, 0.40 },
-    off = { "Off", 0.80, 0.78, 0.74 },
-    missing = { "Not installed", 0.80, 0.78, 0.74 },
-}
-
 -- The words for a link, and their colour.
 function ns.LinkText(item)
     local link, other = item.link, ns.Title(item.link.to)
@@ -76,49 +75,73 @@ function ns.LinkText(item)
     return "Install " .. other .. " for: " .. link.what, 0.78, 0.76, 0.72
 end
 
-local function CreateBlock(entry)
-    local block = CreateFrame("Frame", nil, window)
-    block.name = entry.name
-    block.bg = Fill(block, 0.09, 0.085, 0.08, 1)
-
-    block.icon = block:CreateTexture(nil, "ARTWORK")
-    block.icon:SetSize(26, 26)
-    block.icon:SetPoint("TOPLEFT", 8, -8)
-    block.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-
-    block.title = Label(block, "GameFontNormal")
-    block.title:SetPoint("TOPLEFT", 42, -8)
-
-    block.toggle = Button(block, 46, 22, "", function()
-        local state, _, willBe = ns.State(entry.name)
-        if state ~= "missing" then ns.SetEnabled(entry.name, not willBe) end
-    end)
-    block.toggle:SetPoint("TOPRIGHT", -6, -6)
-    block.open = Button(block, 52, 22, "Open", function()
-        if ns.Open(entry.name) then window:Hide() end
-    end)
-    block.open:SetPoint("RIGHT", block.toggle, "LEFT", -6, 0)
-
-    block.state = Label(block, "GameFontHighlightSmall", "RIGHT")
-    block.state:SetPoint("RIGHT", block.open, "LEFT", -8, 0)
-
-    -- What it does, and what it adds with the others: wrapped onto as many
-    -- lines as they need (placed by Layout, once their height is known).
-    block.what = Label(block, "GameFontHighlightSmall")
-    block.what:SetTextColor(0.85, 0.83, 0.78)   -- light on the dark block, easy to read
-    block.what:SetWordWrap(true)
-    block.what:SetWidth(COLUMN - 50)
-    block.what:SetText(entry.what)
-
-    block.links = {}
-    for index, _ in ipairs(ns.LinksFrom(entry.name)) do
-        local line = Label(block, "GameFontHighlightSmall")
-        line:SetWordWrap(true)
-        line:SetWidth(COLUMN - 50)
-        block.links[index] = line
+-- What a tile says at its right end, only when there is something to say.
+local function StateWords(name)
+    local state, version, willBe = ns.State(name)
+    if state == "missing" then return "Not installed", 0.80, 0.78, 0.74, state, version, willBe end
+    if willBe ~= (state == "on") then return (willBe and "On" or "Off") .. " after reload", 1, 0.82, 0, state, version, willBe end
+    if state == "off" then return "Off", 1, 0.45, 0.35, state, version, willBe end
+    for _, item in ipairs(ns.LinksFrom(name)) do
+        if item.status == "old" then return "Update " .. ns.Title(item.link.to), 1, 0.6, 0.2, state, version, willBe end
     end
-    block:SetSize(COLUMN, ROW)
-    return block
+    return "", 1, 1, 1, state, version, willBe
+end
+
+local function IconOf(name)
+    local ok, icon = pcall(C_AddOns.GetAddOnMetadata, name, "IconTexture")
+    return ok and type(icon) == "string" and icon or "Interface\\Icons\\INV_Misc_QuestionMark"
+end
+
+local function Icon(parent, size)
+    local icon = parent:CreateTexture(nil, "ARTWORK")
+    icon:SetSize(size, size)
+    icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    return icon
+end
+
+-- The controller's cursor onto one of this window's own buttons.
+local function MoveTo(button)
+    local nav = SmartNavigation
+    if not (button and nav and nav.SetTargetButtonForFrame) or not (ns.PadHints and ns.PadHints.PadUI()) then return false end
+    if InCombatLockdown and InCombatLockdown() then return false end
+    pcall(nav.RefreshButtonGroups, nav, window)
+    return (pcall(nav.SetTargetButtonForFrame, nav, window, button))
+end
+
+local function TileOf(name)
+    for _, tile in ipairs(tiles) do if tile.name == name then return tile end end
+end
+
+local function Choose(name)
+    if chosen == name then return end
+    chosen = name
+    ns.RefreshWindow()
+end
+ns.ChooseAddon = Choose
+
+local function CreateTile(entry)
+    local tile = Button(window, COLUMN, TILE - 4, "", function()
+        Choose(entry.name)
+        MoveTo(detail.open:IsShown() and detail.open or detail.toggle:IsShown() and detail.toggle or nil)
+    end)
+    tile.name, tile.padDoes = entry.name, "Choose"
+    tile.bg:SetColorTexture(0.09, 0.085, 0.08, 1)
+    tile.label:Hide()
+    tile.mark = tile:CreateTexture(nil, "BORDER")      -- the one explained below
+    tile.mark:SetAllPoints()
+    tile.mark:SetColorTexture(ACCENT_R, ACCENT_G, ACCENT_B, 0.28)
+    tile.icon = Icon(tile, 30)
+    tile.icon:SetPoint("LEFT", 6, 0)
+    tile.title = Label(tile, "GameFontNormal")
+    tile.title:SetPoint("TOPLEFT", 44, -6)
+    tile.state = Label(tile, "GameFontHighlightSmall", "RIGHT")
+    tile.state:SetPoint("TOPRIGHT", -8, -7)
+    tile.short = Label(tile, "GameFontHighlight")
+    tile.short:SetPoint("TOPLEFT", 44, -23)
+    tile.short:SetWidth(COLUMN - 50)
+    tile.short:SetTextColor(0.85, 0.83, 0.78)
+    tile.short:SetText(entry.short)
+    return tile
 end
 
 local function TextHeight(label, fallback)
@@ -128,76 +151,70 @@ local function TextHeight(label, fallback)
     return math.ceil(height)
 end
 
--- Each block as tall as its wrapped text; the columns stacked; the window
--- as tall as the longer column.
-local TOP = -48
-local function Layout()
-    local columnHeight = { 0, 0 }
-    local half = math.ceil(#blocks / 2)
-    for index, block in ipairs(blocks) do
-        local y = -28
-        block.what:ClearAllPoints()
-        block.what:SetPoint("TOPLEFT", 42, y)
-        y = y - TextHeight(block.what, 12) - 3
-        for _, line in ipairs(block.links) do
+-- The box's words for one addon; gives the height they need.
+local function Explain(name)
+    local entry = ns.Entry(name)
+    local _, version = ns.State(name)
+    detail.title:SetText(ns.Title(name) .. (version and ("  |cff999999" .. version .. "|r") or ""))
+    detail.what:SetText(entry.what)
+    local links = ns.LinksFrom(name)
+    local y = -40 - TextHeight(detail.what, 14) - 8
+    for index, line in ipairs(detail.links) do
+        local item = links[index]
+        line:SetShown(item ~= nil)
+        if item then
+            local words, r, g, b = ns.LinkText(item)
+            line:SetText(words)
+            line:SetTextColor(r, g, b)
             line:ClearAllPoints()
-            line:SetPoint("TOPLEFT", 42, y)
-            y = y - TextHeight(line, 12) - 2
+            line:SetPoint("TOPLEFT", 56, y)
+            y = y - TextHeight(line, 14) - 3
         end
-        block.height = math.max(ROW, -y + 6)
-        block:SetHeight(block.height)
-        local column = index <= half and 1 or 2
-        block:ClearAllPoints()
-        block:SetPoint("TOPLEFT", PAD + (column - 1) * (COLUMN + GAP), TOP - columnHeight[column])
-        columnHeight[column] = columnHeight[column] + block.height + 6
     end
-    local y = TOP - math.max(columnHeight[1], columnHeight[2]) - 4
-    footer:ClearAllPoints()
-    footer:SetPoint("TOPLEFT", PAD, y)
-    footer:SetPoint("TOPRIGHT", -PAD, y)
-    window:SetHeight(-y + 28 + PAD)
-    window.laidOut = -y
+    return -y + 8
 end
-ns.LayoutWindow = Layout
+
+-- As tall as the addon with the most to say: measured once each time the
+-- window opens, as what is installed changes the words.
+local function Measure()
+    local tallest = 110
+    for _, entry in ipairs(ns.ADDONS) do tallest = math.max(tallest, Explain(entry.name)) end
+    detail:SetHeight(tallest)
+    window.boxHeight = tallest
+    local y = TOP + HEAD + window.most * TILE + 6
+    detail:ClearAllPoints()
+    detail:SetPoint("TOPLEFT", PAD, -y)
+    window:SetHeight(y + tallest + 8 + 32 + PAD)
+end
 
 function ns.RefreshWindow()
     if not window or not window:IsShown() then return end
     window.status:SetText(ns.StatusText())
-    for _, block in ipairs(blocks) do
-        local name = block.name
-        local state, version, willBe = ns.State(name)
-        local icon = (C_AddOns and C_AddOns.GetAddOnMetadata and select(2, pcall(C_AddOns.GetAddOnMetadata, name, "IconTexture")))
-        block.icon:SetTexture(type(icon) == "string" and icon or "Interface\\Icons\\INV_Misc_QuestionMark")
-        block.icon:SetDesaturated(state ~= "on")
-        block.title:SetText(ns.Title(name) .. (version and ("  |cff888888" .. version .. "|r") or ""))
-        local words = STATE_WORDS[state] or STATE_WORDS.missing
-        local text, r, g, b = words[1], words[2], words[3], words[4]
-        if state ~= "missing" and willBe ~= (state == "on") then
-            text, r, g, b = (willBe and "On" or "Off") .. " after reload", 1, 0.82, 0
-        end
-        block.state:SetText(text)
-        block.state:SetTextColor(r, g, b)
-        block.open:SetShown(state == "on" and type(_G[name .. "_OnAddonCompartmentClick"]) == "function")
-        block.toggle:SetShown(state ~= "missing")
-        block.toggle.label:SetText(willBe and "Turn off" or "Turn on")
-        block.toggle:SetWidth(willBe and 58 or 56)
-        for index, item in ipairs(ns.LinksFrom(name)) do
-            local line = block.links[index]
-            if line then
-                local words2, lr, lg, lb = ns.LinkText(item)
-                line:SetText(words2)
-                line:SetTextColor(lr, lg, lb)
-            end
-        end
+    for _, tile in ipairs(tiles) do
+        local words, r, g, b, state = StateWords(tile.name)
+        tile.icon:SetTexture(IconOf(tile.name))
+        tile.icon:SetDesaturated(state ~= "on")
+        tile.title:SetText(ns.Title(tile.name))
+        tile.state:SetText(words)
+        tile.state:SetTextColor(r, g, b)
+        tile:SetAlpha(state == "missing" and 0.6 or 1)
+        tile.mark:SetShown(tile.name == chosen)
     end
+    local _, _, _, _, state, _, willBe = StateWords(chosen)
+    detail.icon:SetTexture(IconOf(chosen))
+    detail.icon:SetDesaturated(state ~= "on")
+    Explain(chosen)
+    detail.open:SetShown(state == "on" and type(_G[chosen .. "_OnAddonCompartmentClick"]) == "function")
+    detail.toggle:SetShown(state ~= "missing")
+    detail.toggle.label:SetText(willBe and "Turn off" or "Turn on")
+    detail.missing:SetShown(state == "missing")
+
     local reload = ns.ReloadNeeded()
     footer.reload:SetShown(reload)
     footer.note:ClearAllPoints()
     if reload then footer.note:SetPoint("LEFT", footer.reload, "RIGHT", 10, 0) else footer.note:SetPoint("LEFT") end
-    footer.note:SetText(reload and "Switching addons on or off takes effect when you reload."
-        or "Each addon updates on its own in the CurseForge app.")
+    footer.note:SetText(reload and "Takes effect when you reload." or "")
     footer.button.label:SetText(ns.db.minimapButton and "Minimap button: shown" or "Minimap button: hidden")
-    Layout()
 end
 
 -- Scaled down to fit the screen (a handheld's is small).
@@ -244,38 +261,118 @@ local function Create()
     title:SetTextColor(1, 0.85, 0.6)
     window.status = Label(window, "GameFontHighlightSmall")
     window.status:SetPoint("LEFT", title, "RIGHT", 14, -1)
-    local close = Button(window, 28, 28, "x", function() window:Hide() end)
+    -- The tiles, three columns by what they help with.
+    tiles, window.heads, window.most = {}, {}, 0
+    chosen = ns.ADDONS[1].name
+    for column, group in ipairs(ns.GROUPS) do
+        local x = PAD + (column - 1) * (COLUMN + GAP)
+        local head = Label(window, "GameFontNormal")
+        head:SetPoint("TOPLEFT", x + 2, -TOP - 2)
+        head:SetTextColor(1, 0.85, 0.6)
+        head:SetText(group)
+        window.heads[column] = head
+        local count = 0
+        for _, entry in ipairs(ns.ADDONS) do
+            if entry.group == column then
+                local tile = CreateTile(entry)
+                tile:SetPoint("TOPLEFT", x, -TOP - HEAD - count * TILE)
+                tiles[#tiles + 1] = tile
+                count = count + 1
+            end
+        end
+        window.most = math.max(window.most, count)
+    end
+    chosen = tiles[1].name
+
+    -- The box about the chosen one.
+    detail = CreateFrame("Frame", nil, window)
+    window.detail = detail
+    detail:SetWidth(WIDTH - PAD * 2)
+    Fill(detail, 0.09, 0.085, 0.08, 1)
+    detail.icon = Icon(detail, 38)
+    detail.icon:SetPoint("TOPLEFT", 9, -10)
+    detail.title = Label(detail, "GameFontNormalLarge")
+    detail.title:SetPoint("TOPLEFT", 56, -12)
+    detail.what = Label(detail, "GameFontHighlight")
+    detail.what:SetPoint("TOPLEFT", 56, -36)
+    detail.what:SetWordWrap(true)
+    detail.what:SetWidth(WIDTH - PAD * 2 - 56 - BUTTONS - 20)
+    local mostLinks = 0
+    for _, entry in ipairs(ns.ADDONS) do mostLinks = math.max(mostLinks, #ns.LinksFrom(entry.name)) end
+    detail.links = {}
+    for index = 1, mostLinks do
+        local line = Label(detail, "GameFontHighlight")
+        line:SetWordWrap(true)
+        line:SetWidth(WIDTH - PAD * 2 - 56 - BUTTONS - 20)
+        detail.links[index] = line
+    end
+    detail.open = Button(detail, BUTTONS, 34, "Open", function()
+        if ns.Open(chosen) then window:Hide() end
+    end)
+    detail.open.label:SetTextColor(1, 0.85, 0.3)
+    detail.open:SetPoint("TOPRIGHT", -8, -10)
+    detail.toggle = Button(detail, BUTTONS, 34, "", function()
+        local state, _, willBe = ns.State(chosen)
+        if state ~= "missing" then ns.SetEnabled(chosen, not willBe) end
+    end)
+    detail.toggle:SetPoint("TOPRIGHT", -8, -50)
+    detail.missing = Label(detail, "GameFontHighlight", "RIGHT")
+    detail.missing:SetPoint("TOPRIGHT", -12, -14)
+    detail.missing:SetWidth(BUTTONS)
+    detail.missing:SetWordWrap(true)
+    detail.missing:SetText("Not installed. Get it in the CurseForge app.")
+
+    -- The controller's cursor arriving on a tile explains it.
+    local follow = window.SmartNavigationOnSelect
+    window.SmartNavigationOnSelect = function(self, button)
+        if follow then follow(self, button) end
+        if button and button.name and TileOf(button.name) == button then ns.Try("Choose", Choose, button.name) end
+    end
+    -- B on the box's buttons goes back to the tile; anywhere else it closes.
+    local function InBox()
+        if not (ns.PadHints and ns.PadHints.PadUI()) then return false end
+        local button = ns.PadHints.Current(window)
+        return button ~= nil and (button == detail.open or button == detail.toggle)
+    end
+    window.padBack = function() return InBox() and MoveTo(TileOf(chosen)) end
+    window.padHints = function() return { close = InBox() and "Back to the list" or "Close" } end
+
+    -- Made after the tiles: the controller's cursor starts on the first button made.
+    window.next = Button(window, 220, 32, "What should I do next?", function()
+        window:Hide()
+        ns.ToggleNext(true)
+    end)
+    window.next.label:SetTextColor(1, 0.85, 0.3)
+    window.next:SetPoint("TOPRIGHT", -48, -8)
+    if ns.DPad then ns.DPad.Go(window.next, 2) end     -- Y, unless a reload is waiting
+    local close = Button(window, 32, 32, "x", function() window:Hide() end)
     close.label:SetFontObject("GameFontHighlight")
     close:SetPoint("TOPRIGHT", -8, -8)
 
-    blocks = {}
-    for _, entry in ipairs(ns.ADDONS) do
-        blocks[#blocks + 1] = CreateBlock(entry)
-    end
-
     footer = CreateFrame("Frame", nil, window)
-    footer:SetHeight(28)
-    footer.reload = Button(footer, 130, 26, "Reload to apply", function() ReloadUI() end)
+    footer:SetHeight(32)
+    footer.reload = Button(footer, 130, 32, "Reload to apply", function() ReloadUI() end)
     footer.reload.label:SetTextColor(1, 0.85, 0.3)
     footer.reload:SetPoint("LEFT")
-    if ns.DPad then ns.DPad.Go(footer.reload) end
+    if ns.DPad then ns.DPad.Go(footer.reload, 1) end
     footer.note = Label(footer, "GameFontHighlightSmall")
     footer.note:SetTextColor(0.85, 0.83, 0.78)
     footer.note:SetPoint("LEFT", footer.reload, "RIGHT", 10, 0)
-    footer.button = Button(footer, 170, 26, "", function()
+    footer.button = Button(footer, 170, 32, "", function()
         ns.db.minimapButton = not ns.db.minimapButton
         ns.UpdateMinimapButton()
         ns.RefreshWindow()
     end)
     footer.button:SetPoint("RIGHT")
-    footer.check = Button(footer, 130, 26, "Controller check", function()
+    footer.check = Button(footer, 130, 32, "Controller check", function()
         window:Hide()
         ns.OpenCheck(true)
     end)
     footer.check:SetPoint("RIGHT", footer.button, "LEFT", -8, 0)
+    footer:SetPoint("BOTTOMLEFT", PAD, PAD)
+    footer:SetPoint("BOTTOMRIGHT", -PAD, PAD)
     window:SetWidth(WIDTH)
-    Layout()
-    window:HookScript("OnShow", function() ns.RefreshWindow() end)   -- not SetScript: that wipes the controller's part
+    window:HookScript("OnShow", function() Measure(); ns.RefreshWindow() end)   -- not SetScript: that wipes the controller's part
     window:Hide()   -- a new frame starts shown; ToggleWindow shows it
 end
 
@@ -285,12 +382,13 @@ function ns.ToggleWindow()
         window:Hide()
     else
         window:Show()
+        Measure()
         ns.RefreshWindow()
         ns.FitWindow(window, WIDTH)
     end
 end
 
-function ns.Window() return window, blocks, footer end
+function ns.Window() return window, tiles, footer end
 function ns.WindowShown() return window and window:IsShown() and true or false end
 
 -- For the key binding (Bindings.xml).

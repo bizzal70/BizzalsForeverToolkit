@@ -64,6 +64,11 @@ button:SetScript("OnEnter", function(self)
     for _, item in ipairs(ns.OldLinks()) do
         GameTooltip:AddLine("Update " .. ns.Title(item.link.to) .. " to " .. item.link.min, 1, 0.6, 0.2)
     end
+    local ok, steps = pcall(ns.NextSteps)
+    if ok and steps[1] then
+        GameTooltip:AddLine("Next: " .. steps[1].text, 0.45, 0.85, 0.45)
+        if #steps > 1 then GameTooltip:AddLine(("and %d more waiting (/bft next)"):format(#steps - 1), 0.8, 0.8, 0.8) end
+    end
     GameTooltip:AddLine("Click: your addons", 1, 1, 1)
     GameTooltip:AddLine("Drag: move this button", 0.7, 0.7, 0.7)
     GameTooltip:Show()

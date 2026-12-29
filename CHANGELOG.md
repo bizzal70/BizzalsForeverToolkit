@@ -1,5 +1,15 @@
 # Bizzal's Forever Toolkit
 
+## 0.10.0
+
+- **New: "What should I do next?"** One short list of what is waiting for the character you're on, what matters most first: gear to repair, talent points to spend, better armor in your bags, spells to learn from your trainer, bags nearly full, mail to collect. A line below says what was checked and is fine.
+- **Spells to learn, from the trainer's own list.** Talk to your class trainer once and the list is remembered for that character: which spells you have the level for, what they cost, and what comes next.
+- **Better armor goes on with one press** of Put it on, straight from the list. Rings, trinkets, weapons and gear that isn't bound to you yet are named, and left for you to put on.
+- **It knows more with the other addons:** gear to put on comes from SwiftQuest, the talent's name from TalentMate, the next step of your plan from SecondOpinion, gear you bought for another character from AuctionMate, and profession cooldowns from AltGlance. A line that belongs to an addon has a button that opens it.
+- **Made for a controller:** Y in the Toolkit's window opens the list, and Y in the list presses the first button. The minimap button's tooltip shows the first line too. Or type /bft next, or set a key for it.
+- **The Toolkit's window is easier to read.** Every addon is a tile with a few words, in three columns: Fighting, Bags, gold and characters, and Out in the world. The one you're on is explained in a box below, with its Open and Turn off buttons. With a controller: move onto a tile to read about it, A for its buttons, B to go back.
+- New files: needs a full restart of the game (not just /reload).
+
 ## 0.9.2
 
 - The button pictures in the hint line are bigger.

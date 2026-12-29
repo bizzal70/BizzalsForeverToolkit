@@ -145,26 +145,55 @@ check(not ns.Open("MouseTip"), "an addon that's off can't be opened")
 
 -- The window.
 ns.ToggleWindow()
-local window, blocks, footer = ns.Window()
-check(window:IsShown() and #blocks == 18, "the window shows all eighteen addons")
-do
-    local chat
-    for _, block in ipairs(blocks) do if block.name == "ChatMate" then chat = block end end
-    check(chat and chat.state:GetText() == "On" and chat.open:IsShown() and ns.Title("ChatMate") == "ChatMate Forever", "ChatMate has its row, with Open")
+local window, tiles, footer = ns.Window()
+local detail = window.detail
+local function Tile(name) for _, tile in ipairs(tiles) do if tile.name == name then return tile end end end
+local function Press(name) local tile = Tile(name); tile.__scripts.OnClick(tile) end
+check(window:IsShown() and #tiles == 18 and #window.heads == 3 and window.most == 6, "the window shows all eighteen addons, six in each of three columns")
+for _, entry in ipairs(ns.ADDONS) do
+    check(entry.group and entry.short and #entry.short <= 32, entry.name .. " has a column and a few words: " .. tostring(entry.short))
 end
-local junk
-for _, block in ipairs(blocks) do if block.name == "JunkMate" then junk = block end end
-check(junk.state:GetText() == "On" and junk.open:IsShown() and junk.toggle.label:GetText() == "Turn off",
-    "JunkMate's row: On, Open, Turn off")
-check(#junk.links == 3 and junk.links[1]:GetText():find("+ With SwiftQuest", 1, true), "and what it adds with the others: " .. tostring(junk.links[1]:GetText()))
-local zoom
-for _, block in ipairs(blocks) do if block.name == "ZoomPad" then zoom = block end end
-check(zoom.state:GetText() == "Not installed" and not zoom.toggle:IsShown() and not zoom.open:IsShown(), "a missing addon says so, with no buttons")
+check(Tile("ChatMate").title:GetText() == "ChatMate Forever" and Tile("ChatMate").state:GetText() == "", "a tile that is on just has its name and words")
+Press("JunkMate")
+check(detail.title:GetText():find("JunkMate", 1, true) and detail.open:IsShown() and detail.toggle.label:GetText() == "Turn off" and not detail.missing:IsShown(),
+    "choosing JunkMate explains it below, with Open and Turn off")
+check(detail.links[1]:GetText():find("+ With SwiftQuest", 1, true) and detail.links[3]:IsShown() and not detail.links[4]:IsShown(), "and what it adds with the others, no more")
+check(Tile("JunkMate").mark:IsShown() and not Tile("ChatMate").mark:IsShown(), "its tile is marked")
+window.SmartNavigationOnSelect(window, Tile("GatherLog"))
+check(detail.title:GetText():find("GatherLog", 1, true), "the controller's cursor arriving on a tile explains it, without a press")
+window.SmartNavigationOnSelect(window, detail.open)
+check(detail.title:GetText():find("GatherLog", 1, true), "and going to its buttons keeps it")
+Press("ZoomPad")
+check(Tile("ZoomPad").state:GetText() == "Not installed" and detail.missing:IsShown() and not detail.toggle:IsShown() and not detail.open:IsShown(), "a missing addon says so, with no buttons")
+Press("JunkMate")
+do
+    local opened = #OPENED
+    detail.open.__scripts.OnClick(detail.open)
+    check(#OPENED == opened + 1 and OPENED[#OPENED] == "JunkMate" and not window:IsShown(), "Open opens it, and the Toolkit gets out of the way")
+    ns.ToggleWindow()
+end
 check(not footer.reload:IsShown(), "no reload button until something is switched")
-junk.toggle.__scripts.OnClick(junk.toggle)
-check(junk.state:GetText() == "Off after reload" and footer.reload:IsShown(), "switching shows Off after reload and a reload button")
+detail.toggle.__scripts.OnClick(detail.toggle)
+check(Tile("JunkMate").state:GetText() == "Off after reload" and footer.reload:IsShown() and detail.toggle.label:GetText() == "Turn on", "switching shows Off after reload and a reload button")
 footer.reload.__scripts.OnClick(footer.reload)
 check(RELOADED, "which reloads")
+-- With a controller: A goes to the addon's buttons, B back to its tile.
+do
+    local was, on = SmartNavigation, InputUtil
+    local at, sent = nil, nil
+    InputUtil = { IsGamepadUIEnabled = function() return true end }
+    SmartNavigation = { GetCurrentButton = function() return at end, RefreshButtonGroups = function() end,
+        SetTargetButtonForFrame = function(_, _, button) sent = button end }
+    Press("GatherLog")
+    check(sent == detail.open or sent == detail.toggle, "A on a tile moves the cursor to its buttons")
+    at = detail.toggle
+    detail.toggle.GetParent = function() return window end
+    check(window.padHints().close == "Back to the list" and window.padBack() and sent == Tile("GatherLog"), "B there goes back to the tile")
+    at = Tile("GatherLog")
+    check(window.padHints().close == "Close" and not window.padBack(), "B on a tile closes")
+    detail.toggle.GetParent = nil
+    SmartNavigation, InputUtil = was, on
+end
 ns.SetEnabled("JunkMate", true)
 
 -- Slash commands.
@@ -181,20 +210,17 @@ check(not window:IsShown(), "/bft closes the window when it's open")
 BizzalsForeverToolkit_OnAddonCompartmentClick()
 check(window:IsShown(), "the game's addon menu opens it")
 
--- Long lines wrap: a block grows to fit its text, and the window with it.
+-- The box below is as tall as the longest explanation needs, and stays so.
 do
-    local _, blocks2 = ns.Window()
-    local junk2
-    for _, block in ipairs(blocks2) do if block.name == "JunkMate" then junk2 = block end end
-    local short = junk2.height
-    local windowBefore = window.laidOut
-    junk2.what.GetStringHeight = function() return 24 end   -- two lines
-    ns.RefreshWindow()
-    check(junk2.height == short + 12, "a description on two lines makes its block taller: " .. short .. " to " .. junk2.height)
-    check(window.laidOut > windowBefore, "and the window too")
-    junk2.what.GetStringHeight = nil
-    ns.RefreshWindow()
-    check(junk2.height == short, "and back when it fits on one")
+    window:Hide(); ns.ToggleWindow()
+    local before3 = window.boxHeight
+    detail.what.GetStringHeight = function() return 60 end
+    window:Hide(); ns.ToggleWindow()
+    local tall = window.boxHeight
+    check(tall > before3, "long words make the box taller: " .. before3 .. " to " .. tall)
+    Press("ZoomPad")
+    check(window.boxHeight == tall, "and it keeps that height whichever addon is chosen")
+    detail.what.GetStringHeight = nil
 end
 
 -- An addon switched off for this character alone: Turn on switches this
@@ -481,3 +507,6 @@ do
     list.clear.__scripts.OnClick(list.clear)
     check(#ns.db.check.notes == 0 and ns.NextCheck() == ns.CheckTests()[1], "then clears the notes and results")
 end
+
+-- What should I do next?
+assert(loadfile(ADDON_DIR .. "/tests/test_next.lua"))(ns)

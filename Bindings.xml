@@ -2,4 +2,7 @@
 	<Binding name="BIZZALSFOREVERTOOLKIT_OPEN" header="BIZZALSFOREVERTOOLKIT" category="ADDONS">
 		BizzalsForeverToolkit_ToggleWindow()
 	</Binding>
+	<Binding name="BIZZALSFOREVERTOOLKIT_NEXT" header="BIZZALSFOREVERTOOLKIT" category="ADDONS">
+		BizzalsForeverToolkit_ToggleNext()
+	</Binding>
 </Bindings>
