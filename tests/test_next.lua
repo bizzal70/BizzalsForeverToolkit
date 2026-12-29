@@ -82,7 +82,7 @@ LEVEL = 10
 ns.RefreshNext()
 check(page.lead:GetText():find("caught up", 1, true) and page.fine:GetText():find("no talent points left to spend", 1, true), "caught up says what was checked: " .. page.fine:GetText())
 for slot = 1, 5 do BAG[slot] = { quality = 0, hyperlink = "|Hitem:1|h[Tooth]|h", itemID = 1 } end
-check(Find("bags").text == "Sell your grey items" and Find("bags").why:find("5 grey items", 1, true), "five greys: sell them")
+check(Find("bags").text == "Sell your gray items" and Find("bags").why:find("5 gray items", 1, true), "five grays: sell them")
 BAG[5].hasNoValue = true
 check(not Find("bags"), "four a vendor buys: not worth a line")
 for slot = 1, 16 do BAG[slot] = { quality = 1, hyperlink = "|Hitem:2|h[Cloth]|h", itemID = 2 } end

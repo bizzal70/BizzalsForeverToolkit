@@ -11,7 +11,7 @@ Every addon as a tile, in three columns by what it helps with: **Fighting**, **B
 Choose a tile and the box below explains it:
 
 - its version and what it does;
-- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank". Green when it's working, grey when the other addon is missing or off, orange when the other needs updating;
+- what it adds when another of the addons is there too, for example JunkMate's "+ With SwiftQuest: a green + on upgrades in your bags and bank". Green when it's working, gray when the other addon is missing or off, orange when the other needs updating;
 - **Open**, for that addon's own window;
 - **Turn on / Turn off**, which takes effect when you reload (a **Reload to apply** button appears).
 
@@ -23,7 +23,7 @@ Other ways to open it: the Toolkit's page in the game's **Options > AddOns** has
 
 One short list of what is waiting for the character you're on, what matters most first. Press **What should I do next?** at the top of the window (Y on a controller), type `/bft next`, or set a key for it.
 
-- **With the Toolkit alone:** gear to repair, talent points to spend, spells to learn from your class trainer, bags nearly full or five or more grey items to sell, and mail to collect.
+- **With the Toolkit alone:** gear to repair, talent points to spend, spells to learn from your class trainer, bags nearly full or five or more gray items to sell, and mail to collect.
 - **With SwiftQuest:** better gear in your bags. Armor that's bound to you goes on with one press of **Put it on**; rings, trinkets, weapons and gear that isn't bound yet are left for you to put on.
 - **With TalentMate:** which talent comes next. **With SecondOpinion:** the next step of your plan. **With AuctionMate:** gear you bought for another character and still have to mail. **With AltGlance:** profession cooldowns that are ready.
 
@@ -52,7 +52,7 @@ Playing with a controller? Press **Controller check** in the window, or type `/b
 
 ## Hints for your controller
 
-With a controller, a bar under the Toolkit's windows says what each button does right now, and changes as you move. The pictures match your controller: Xbox, PlayStation or Nintendo style.
+With a controller, a bar under the Toolkit's windows says what each button does right now, and changes as you move. The pictures match your controller: Xbox, PlayStation or Nintendo style. This page uses the Xbox names: on a PlayStation controller A is Cross, B is Circle, X is Square and Y is Triangle, and on a Nintendo one A and B, and X and Y, are the other way around.
 
 ## Told when one needs updating
 
@@ -81,10 +81,10 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [ChatMate Forever](https://www.curseforge.com/wow/addons/chatmate-forever) | Copy chat as text, clickable web links, shorter channel names, timestamps, and chat kept after a reload |
 | [CooldownMate](https://www.curseforge.com/wow/addons/cooldownmate) | Only your abilities on cooldown, in one bar you can drag anywhere, with a countdown, and your missing buffs above it: click one to cast it |
 | [FDR - Flight Data Recorder](https://www.curseforge.com/wow/addons/fdr-flight-data-recorder) | Times every flight and counts your next one down |
-| [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller, greyed out while your bags have nothing for them |
+| [GamepadMacros](https://www.curseforge.com/wow/addons/gamepadmacros) | Macros for playing with a controller, grayed out while your bags have nothing for them |
 | [GatherLog](https://www.curseforge.com/wow/addons/gatherlog) | Where you found ore, herbs, fish, chests and rares, and routes to the best spots |
 | [JunkMate](https://www.curseforge.com/wow/addons/junkmate) | Sells junk, repairs, makes room in your bags, tidies the bank |
-| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec, a Wand button for priests, mages and warlocks, greyed out when they have nothing to cast, and for paladins a seal check: was Seal of the Crusader judged each fight, and if not, why |
+| [MacroKit](https://www.curseforge.com/wow/addons/macrokit) | Ready-made macros for your class and spec, a Wand button for priests, mages and warlocks, grayed out when they have nothing to cast, and for paladins a seal check: was Seal of the Crusader judged each fight, and if not, why |
 | [MailMate Forever](https://www.curseforge.com/wow/addons/mailmate-forever) | A clean mail window: take everything in a press, and send to your own characters in a press |
 | [MouseTip](https://www.curseforge.com/wow/addons/mousetip) | Tooltips at the mouse, or in a corner when you use a controller |
 | [RangeShade](https://www.curseforge.com/wow/addons/rangeshade) | Action buttons go red out of range, and flash when an ability is ready again |
@@ -94,6 +94,6 @@ Some features need a recent enough version of another addon. If one is too old, 
 | [TalentMate](https://www.curseforge.com/wow/addons/talentmate) | Picks a talent build for your tree, and says which talent to take next, and why |
 | [ZoomPad](https://www.curseforge.com/wow/addons/zoompad) | On-screen camera zoom buttons |
 
-## Licence
+## License
 
 MIT. Source: https://github.com/bizzal70/BizzalsForeverToolkit

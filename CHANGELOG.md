@@ -1,5 +1,10 @@
 # Bizzal's Forever Toolkit
 
+## 0.11.3
+
+- **Copy for a bug report, with a controller:** copying takes a keyboard, which a controller doesn't have, so the page says so, and that a screenshot of it helps just as much. The on-screen keyboard no longer opens over it by itself.
+- **Your controller's own button names everywhere:** PlayStation and Nintendo controllers get their own button names in X's texts.
+
 ## 0.11.2
 
 - **Quick start with only some of the addons installed:** it says which ones aren't there and where to get them. A choice that has none of its addons can't be ticked, so nothing looks switched on that isn't.
@@ -31,7 +36,7 @@
 ## 0.9.2
 
 - The button pictures in the hint line are bigger.
-- On a Back button the hints no longer say "Back" twice, and a greyed-out button is never offered.
+- On a Back button the hints no longer say "Back" twice, and a grayed-out button is never offered.
 
 ## 0.9.1
 
@@ -90,7 +95,7 @@
 
 ## 0.5.6
 
-- **Greyed-out buttons** in MacroKit's and GamepadMacros' lines in the window: MacroKit 0.23.0 greys out Missing Buff while you're fully buffed, and GamepadMacros 0.13.0 greys out Eat & Drink, Potion and Quest Item while your bags have nothing for them. They light up again when there's something to use. `/macrokit dim` and `/gpm dim` turn it off or on.
+- **Grayed-out buttons** in MacroKit's and GamepadMacros' lines in the window: MacroKit 0.23.0 grays out Missing Buff while you're fully buffed, and GamepadMacros 0.13.0 grays out Eat & Drink, Potion and Quest Item while your bags have nothing for them. They light up again when there's something to use. `/macrokit dim` and `/gpm dim` turn it off or on.
 
 ## 0.5.5
 
@@ -130,7 +135,7 @@
 
 ## 0.2.1
 
-- **The controller's Y:** a greyed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).
+- **The controller's Y:** a grayed-out button no longer takes the Y (pressing it did nothing, and the game took the press for its own), and the game's yellow pointer is put away if it stays on screen after a window closes (it held the stick and D-pad until the screen was tapped).
 
 ## 0.2.0
 
@@ -158,7 +163,7 @@
 ## 0.1.2
 
 - **Nothing cut off:** each addon's description and its "With ..." lines wrap onto a second line when they need one, instead of ending in "...", and each block grows to fit.
-- **Easier to read:** the descriptions, the "Install / Turn on ... for" lines, Off and Not installed are a lighter colour against the dark background.
+- **Easier to read:** the descriptions, the "Install / Turn on ... for" lines, Off and Not installed are a lighter color against the dark background.
 
 ## 0.1.1
 
@@ -167,6 +172,6 @@
 ## 0.1.0
 
 - **First version:** one install for all twelve of Bizzal's Forever addons. On CurseForge it lists each of them as a required dependency, so the CurseForge app installs them all; each is still its own addon and updates on its own.
-- **`/bft` window:** every addon with its version and whether it's on, an **Open** button for its own window, a **Turn on / Turn off** switch (takes effect after a reload, with a Reload button), a line saying what it does, and what it adds when another of the addons is there too: green when working, grey when the other is missing or off, orange when the other needs updating.
+- **`/bft` window:** every addon with its version and whether it's on, an **Open** button for its own window, a **Turn on / Turn off** switch (takes effect after a reload, with a Reload button), a line saying what it does, and what it adds when another of the addons is there too: green when working, gray when the other is missing or off, orange when the other needs updating.
 - **Told when one needs updating:** if an addon is too old for another's feature (JunkMate's upgrade marks need SwiftQuest 0.8.0 or newer, for example), chat says which to update and to what, once a session, and the minimap button shows an orange !. `/bft check` says it any time.
 - Minimap button (click for the window, drag to move, hide with `/bft button` or from the window), and an entry in the game's addon menu.

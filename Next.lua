@@ -197,9 +197,9 @@ function ns.NextSteps()
 
     local full = bags.slots > 0 and bags.free <= FEW_SLOTS
     if full or bags.greys >= MANY_GREYS then
-        local greys = bags.greys > 0 and ("%s to sell at any vendor."):format(Count(bags.greys, "grey item"))
+        local greys = bags.greys > 0 and ("%s to sell at any vendor."):format(Count(bags.greys, "gray item"))
         Add({ id = "bags", text = full and (bags.free == 0 and "Make room: your bags are full"
-                or ("Make room: %s left in your bags"):format(Count(bags.free, "slot"))) or "Sell your grey items",
+                or ("Make room: %s left in your bags"):format(Count(bags.free, "slot"))) or "Sell your gray items",
             why = greys or "Sell, bank or mail what you don't need." })
     end
 
