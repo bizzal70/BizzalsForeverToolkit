@@ -1,5 +1,9 @@
 # Bizzal's Forever Toolkit
 
+## 0.11.4
+
+- **Easier to find in the game's addon list:** the Toolkit and the other addons now sit together under one heading, Bizzal's Forever Toolkit. Update them all to see the whole group.
+
 ## 0.11.3
 
 - **Copy for a bug report, with a controller:** copying takes a keyboard, which a controller doesn't have, so the page says so, and that a screenshot of it helps just as much. The on-screen keyboard no longer opens over it by itself.
